@@ -1,0 +1,2 @@
+-- kur.sql: göç dosyalarını (sql/V1__..., V2__...) sırayla çağırır.
+-- MariaDB 12.3 LTS. Çalıştırma: mariadb vt_adi < kur.sql (proje kök dizininden)
