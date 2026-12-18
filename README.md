@@ -16,7 +16,7 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 |---|---|
 | Senaryo | S4 — Yemek sipariş platformu |
 | VTYS ve sürümü | MariaDB 12.3 (LTS) |
-| Derinleşme modülleri | Belirlenecek (3 kişilik ekip: 2 modül) |
+| Derinleşme modülleri | M4 — Uygulama katmanı, M5 — Analitik ve raporlama |
 | Varyasyon kuralları | K0 sonrası ders sorumlusu tarafından atanacak |
 
 ## Kurulum
@@ -64,5 +64,5 @@ mariadb -u root -p yemek_siparis < kur.sql
 | Ç7 Sorgu seti | |
 | Ç8 Görünüm ve programlanabilirlik | |
 | Ç9 İşlem ve kural testleri | |
-| Modül 1 | |
-| Modül 2 | |
+| M4 Uygulama katmanı | |
+| M5 Analitik ve raporlama | |
