@@ -29,3 +29,10 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: İK-04 gereği fiyat değişikliği geçmiş siparişleri etkilememeli.
 - Bedeli: Veri tekrarı oluşuyor. Bu, sipariş anının fotoğrafı olduğu için bilinçli bir tercih; normalizasyon bölümünde gerekçelendirilecek.
 - Yazan: senacakmak6161
+
+## KG-05 · 2026-12-19 · Sipariş toplam tutarının saklanması
+- Seçenekler: (a) toplamı her sorguda sipariş kalemlerinden hesaplamak, (b) `siparis.toplam_tutar` sütununda saklamak
+- Seçilen: (b)
+- Gerekçe: ER modelinde `toplam_tutar` türetilmiş bir niteliktir (kalemlerden hesaplanır). Fiziksel tasarımda, ciro raporları ve M5 analitik sorguları her seferinde bütün kalemleri toplamasın diye tabloda saklanır.
+- Bedeli: Bilinçli denormalizasyon. Kalem eklendiğinde, silindiğinde ya da değiştiğinde toplamın güncel kalması için tetikleyici gerekir (İK-16).
+- Yazan: senacakmak6161
