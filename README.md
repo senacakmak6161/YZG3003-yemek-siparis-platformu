@@ -6,9 +6,9 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 
 | GitHub kullanıcı adı | Sorumlu olduğu bileşenler |
 |---|---|
-| [senacakmak6161](https://github.com/senacakmak6161) | — |
-| [hilalakca](https://github.com/hilalakca) | — |
-| [C1H4N](https://github.com/C1H4N) | — |
+| [senacakmak6161](https://github.com/senacakmak6161) | Ç1 İş kuralları ve izlenebilirlik, Ç2 ER/EER modeli, Ç9 kural testleri |
+| [hilalakca](https://github.com/hilalakca) | Ç6 Veri, temiz kurulum (`kur.sql`) |
+| [C1H4N](https://github.com/C1H4N) | Ç3 Dönüşüm, Ç5 DDL ve kısıtlar, FK eylemlerinin karar kayıtları |
 
 ## Proje bilgileri
 
@@ -17,7 +17,7 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 | Senaryo | S4 — Yemek sipariş platformu |
 | VTYS ve sürümü | MariaDB 12.3 (LTS) |
 | Derinleşme modülleri | M4 — Uygulama katmanı, M5 — Analitik ve raporlama |
-| Varyasyon kuralları | K0 sonrası ders sorumlusu tarafından atanacak |
+| Varyasyon kuralları | Ders sorumlusu tarafından atanacak; İK-19 ve İK-20 olarak eklenecek |
 
 ## Kurulum
 
@@ -48,21 +48,23 @@ mariadb -u root -p yemek_siparis < kur.sql
 |---|---|---|
 | K0 · Seçim formu | 16.12.2026 | — |
 | K1 · İş kuralları ve ER taslağı | 20.12.2026 | `k1` |
-| K2 · Şema, kısıtlar, veri, kural testlerinin yarısı | 27.12.2026 | `k2` |
-| K3 · Sorgular, görünümler, yordamlar, tetikleyiciler | 03.01.2027 | `k3` |
+| K2 · Şema, kısıtlar, veri (V1–V3), temiz kurulan `kur.sql`, kural testlerinin en az yarısı | 27.12.2026 | `k2` |
+| K3 · En az 10 sorgu, V4–V5 (görünümler, yordamlar, tetikleyiciler), normalizasyon bölümü, modül ara notları | 03.01.2027 | `k3` |
 | K4 · Teslim paketinin tamamı | 10.01.2027 | `v1.0-final` |
 
 ## Katkı tablosu
 
+Sorumlular GitHub issue atamalarına göre yazıldı; boş satırlar henüz atanmadı.
+
 | Bileşen | Sorumlu |
 |---|---|
-| Ç1 İş kuralları ve izlenebilirlik | |
-| Ç2 ER/EER modeli | |
-| Ç3–Ç4 Dönüşüm ve normalizasyon | |
-| Ç5 DDL ve kısıtlar | |
-| Ç6 Veri | |
+| Ç1 İş kuralları ve izlenebilirlik | senacakmak6161, C1H4N (K1 gözden geçirmesi) |
+| Ç2 ER/EER modeli | senacakmak6161, C1H4N (K1 gözden geçirmesi) |
+| Ç3–Ç4 Dönüşüm ve normalizasyon | C1H4N (Ç3) |
+| Ç5 DDL ve kısıtlar | C1H4N |
+| Ç6 Veri | hilalakca |
 | Ç7 Sorgu seti | |
 | Ç8 Görünüm ve programlanabilirlik | |
-| Ç9 İşlem ve kural testleri | |
+| Ç9 İşlem ve kural testleri | senacakmak6161 (kural testleri) |
 | M4 Uygulama katmanı | |
 | M5 Analitik ve raporlama | |
