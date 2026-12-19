@@ -14,3 +14,18 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - S4 zorunlu kurallarının yönergeyle aynı olduğu karşılaştırıldı.
   - ER taslağı yönergedeki asgari yapılar listesine (Ç2) ve sık hatalar listesine karşı denetlendi: diyagramda yabancı anahtar niteliği yok; (min,max) çiftleri varlığın ilişkiye katılımı olarak okunuyor.
   - Ekip, her kuralı ve ER kararını savunmada açıklayabilmek için gözden geçirecek. Kurallar K2'de testlerle (tests/kural_testleri.sql) sınanacak.
+
+## YZ-02 · 2026-12-19
+- **Araç ve sürümü:** Claude Code (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:**
+  - K1 teslimini yönergeyle karşılaştıran denetim (Ç1, Ç2 ve teslim takvimi)
+  - `docs/is_kurallari.md`: senaryo anlatımının genişletilmesi; İK-08, İK-09, İK-10, İK-12, İK-16 ve İK-18'in düzeltilmesi; İK-01, İK-03, İK-05, İK-07 ve İK-14'ün mekanizma sütununun güncellenmesi; İK-21 – İK-26'nın eklenmesi
+  - `docs/er_diyagrami.dot` ve `.pdf`: `TANIMLAR` ilişkisi; `SIPARIS.teslimat_ucreti`, `ADRES.varsayilan`, `TEKIL_URUN.porsiyon_gram` ve `MENU.kisi_sayisi` nitelikleri; `TESLIMAT_YAPAR` ve `BAGLI` ilişkilerinde restoranın ve seçenek grubunun katılımının (0,N) yapılması; (min,max) etiketlerinin varlık tarafına taşınması ve açıklama satırı (Graphviz 16.1 ile üretildi)
+  - Karar günlüğü KG-06 – KG-12 kayıtlarının metni
+- **Örnek istem:** "K1'in teslimi eksiksiz ve hatasız olacak şekilde uygula; GitHub durumunu da kontrol et."
+- **Çıktının doğrulanması:**
+  - İK-01 – İK-05'in yönergedeki S4 zorunlu kurallarıyla hâlâ birebir aynı olduğu karşılaştırıldı.
+  - ER, yönergedeki asgari yapılar listesine (Ç2) ve sık hatalar listesine karşı yeniden denetlendi: diyagramda yabancı anahtar niteliği yok; her ilişki kenarında (min,max) çifti varlığın yanında.
+  - Her yeni İK'nin ER'de karşılığı olduğu ve karar günlüğüne bağlandığı denetlendi.
+  - Ayrı bir Claude oturumu, belgeleri yönergeye karşı bağımsız olarak gözden geçirdi; bulduğu hatalar (KG-07'deki özyineleme gerekçesi, KG-10'daki ENUM iddiası vb.) düzeltildi.
+  - Ekip, değişiklikleri K1 gözden geçirmesinde (issue #8) inceleyecek ve savunmada açıklayabilecek biçimde gözden geçirecek.
