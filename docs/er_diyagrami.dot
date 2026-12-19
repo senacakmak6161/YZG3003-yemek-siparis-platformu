@@ -1,16 +1,19 @@
 graph ER {
-  graph [layout=neato, start=40, overlap=prism, overlap_scaling=3, sep="+14", splines=true, fontname="Arial",
+  graph [layout=neato, start=52, overlap=prism, overlap_scaling=3, sep="+14", splines=true, fontname="Arial",
          label="YZG3003 · S4 Yemek Sipariş Platformu · ER/EER taslağı (K1) · Chen gösterimi, (min,max): varlığın ilişkiye katılımı (en az, en çok); kalın çizgi = tam katılım\nÇift dikdörtgen = zayıf varlık · çift eşkenar dörtgen = tanımlayıcı ilişki · çift elips = çok değerli · kesikli elips = türetilmiş · altı çizili = anahtar · (kısmi) = zayıf varlığın kısmi anahtarı · d = ayrık uzmanlaşma", labelloc=t, fontsize=12];
   node [fontname="Arial", fontsize=11];
   edge [fontname="Arial", color="#555555"];
   "RESTORAN" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="RESTORAN"];
   "MAHALLE" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="MAHALLE"];
+  "IL" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="IL"];
+  "ILCE" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="ILCE"];
   "URUN" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="URUN"];
   "SECENEK_GRUBU" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="SECENEK_GRUBU"];
   "SECENEK" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="SECENEK"];
   "MUSTERI" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="MUSTERI"];
   "ADRES" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="ADRES"];
   "SIPARIS" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="SIPARIS"];
+  "SIPARIS_DURUMU" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="SIPARIS_DURUMU"];
   "KURYE" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="KURYE"];
   "DEGERLENDIRME" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="DEGERLENDIRME"];
   "TEKIL_URUN" [shape=box, peripheries=1, style=filled, fillcolor="#dbe9f6", label="TEKIL_URUN"];
@@ -34,10 +37,14 @@ graph ER {
   "MAHALLE" -- "MAHALLE.mahalle_id";
   "MAHALLE.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
   "MAHALLE" -- "MAHALLE.ad";
-  "MAHALLE.ilce" [shape=ellipse, peripheries=1, style=solid, label="ilce", fontsize=10];
-  "MAHALLE" -- "MAHALLE.ilce";
-  "MAHALLE.il" [shape=ellipse, peripheries=1, style=solid, label="il", fontsize=10];
-  "MAHALLE" -- "MAHALLE.il";
+  "IL.il_id" [shape=ellipse, peripheries=1, style=solid, label=<<U>il_id</U>>, fontsize=10];
+  "IL" -- "IL.il_id";
+  "IL.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
+  "IL" -- "IL.ad";
+  "ILCE.ilce_id" [shape=ellipse, peripheries=1, style=solid, label=<<U>ilce_id</U>>, fontsize=10];
+  "ILCE" -- "ILCE.ilce_id";
+  "ILCE.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
+  "ILCE" -- "ILCE.ad";
   "URUN.urun_id" [shape=ellipse, peripheries=1, style=solid, label=<<U>urun_id</U>>, fontsize=10];
   "URUN" -- "URUN.urun_id";
   "URUN.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
@@ -86,8 +93,10 @@ graph ER {
   "SIPARIS" -- "SIPARIS.siparis_zamani";
   "SIPARIS.teslim_zamani" [shape=ellipse, peripheries=1, style=solid, label="teslim_zamani", fontsize=10];
   "SIPARIS" -- "SIPARIS.teslim_zamani";
-  "SIPARIS.durum" [shape=ellipse, peripheries=1, style=solid, label="durum", fontsize=10];
-  "SIPARIS" -- "SIPARIS.durum";
+  "SIPARIS_DURUMU.durum_kodu" [shape=ellipse, peripheries=1, style=solid, label=<<U>durum_kodu</U>>, fontsize=10];
+  "SIPARIS_DURUMU" -- "SIPARIS_DURUMU.durum_kodu";
+  "SIPARIS_DURUMU.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
+  "SIPARIS_DURUMU" -- "SIPARIS_DURUMU.ad";
   "SIPARIS.toplam_tutar" [shape=ellipse, peripheries=1, style=dashed, label="toplam_tutar", fontsize=10];
   "SIPARIS" -- "SIPARIS.toplam_tutar";
   "SIPARIS.teslimat_ucreti" [shape=ellipse, peripheries=1, style=solid, label="teslimat_ucreti", fontsize=10];
@@ -113,7 +122,7 @@ graph ER {
   "DEGERLENDIRME.zaman" [shape=ellipse, peripheries=1, style=solid, label="zaman", fontsize=10];
   "DEGERLENDIRME" -- "DEGERLENDIRME.zaman";
   "ISA" [shape=circle, label="d", width=0.35, fixedsize=true];
-  "URUN" -- "ISA" [penwidth=2.5, label="tam, ayrık", fontsize=9];
+  "URUN" -- "ISA" [penwidth=2.5, headlabel="tam, ayrık", labelfontsize=9, labeldistance=5, labelangle=-25];
   "ISA" -- "TEKIL_URUN" [label="⊂", fontsize=12, fontname="Segoe UI Symbol"];
   "ISA" -- "MENU" [label="⊂", fontsize=12, fontname="Segoe UI Symbol"];
   "TEKIL_URUN.porsiyon_gram" [shape=ellipse, peripheries=1, style=solid, label="porsiyon_gram", fontsize=10];
@@ -131,8 +140,8 @@ graph ER {
   "TESLIMAT_YAPAR.tahmini_sure_dk" [shape=ellipse, peripheries=1, style=solid, label="tahmini_sure_dk", fontsize=10];
   "TESLIMAT_YAPAR" -- "TESLIMAT_YAPAR.tahmini_sure_dk";
   "ICERIR" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="ICERIR", fontsize=10];
-  "URUN":nw -- "ICERIR":w [taillabel="(0,N) menü", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3, labelangle=40];
-  "URUN":ne -- "ICERIR":e [taillabel="(0,N) bileşen", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3, labelangle=-40];
+  "URUN":sw -- "ICERIR":w [taillabel="(0,N) menü", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3.5, labelangle=-35];
+  "URUN":s -- "ICERIR":e [taillabel="(0,N) bileşen", labelfontsize=9, labelfontcolor="#b00000", labeldistance=4.5, labelangle=20];
   "ICERIR.miktar" [shape=ellipse, peripheries=1, style=solid, label="miktar", fontsize=10];
   "ICERIR" -- "ICERIR.miktar";
   "BAGLI" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="BAGLI", fontsize=10];
@@ -174,6 +183,23 @@ graph ER {
   "SECILEN.ek_fiyat_anlik" [shape=ellipse, peripheries=1, style=solid, label="ek_fiyat_anlik", fontsize=10];
   "SECILEN" -- "SECILEN.ek_fiyat_anlik";
   "DEGERLENDIRILIR" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="DEGERLENDIRILIR", fontsize=10];
-  "SIPARIS" -- "DEGERLENDIRILIR" [taillabel="(0,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30];
+  "SIPARIS" -- "DEGERLENDIRILIR" [taillabel="(0,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3, labelangle=-30];
   "DEGERLENDIRME" -- "DEGERLENDIRILIR" [taillabel="(1,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30, penwidth=2.5];
+  "ILCESI" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="ILCESI", fontsize=10];
+  "IL" -- "ILCESI" [taillabel="(0,N)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30];
+  "ILCE" -- "ILCESI" [taillabel="(1,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30, penwidth=2.5];
+  "MAHALLESI" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="MAHALLESI", fontsize=10];
+  "ILCE" -- "MAHALLESI" [taillabel="(0,N)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30];
+  "MAHALLE" -- "MAHALLESI" [taillabel="(1,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30, penwidth=2.5];
+  "DURUMUNDA" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="DURUMUNDA", fontsize=10];
+  "SIPARIS" -- "DURUMUNDA" [taillabel="(1,1)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30, penwidth=2.5];
+  "SIPARIS_DURUMU" -- "DURUMUNDA" [taillabel="(0,N)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30];
+  "DURUM_GECMISI" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="DURUM_GECMISI", fontsize=10];
+  "SIPARIS" -- "DURUM_GECMISI" [taillabel="(1,N)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30, penwidth=2.5];
+  "SIPARIS_DURUMU" -- "DURUM_GECMISI" [taillabel="(0,N)", labelfontsize=9, labelfontcolor="#b00000", labeldistance=2.2, labelangle=30];
+  "DURUM_GECMISI.zaman" [shape=ellipse, peripheries=1, style=solid, label="zaman", fontsize=10];
+  "DURUM_GECMISI" -- "DURUM_GECMISI.zaman";
+  "IZINLI_GECIS" [shape=diamond, peripheries=1, style=filled, fillcolor="#fde9c9", label="IZINLI_GECIS", fontsize=10];
+  "SIPARIS_DURUMU":n -- "IZINLI_GECIS":w [taillabel="(0,N) eski", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3, labelangle=55];
+  "SIPARIS_DURUMU":e -- "IZINLI_GECIS":s [taillabel="(0,N) yeni", labelfontsize=9, labelfontcolor="#b00000", labeldistance=3, labelangle=-30];
 }

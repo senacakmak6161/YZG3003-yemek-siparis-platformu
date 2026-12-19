@@ -17,7 +17,7 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 | Senaryo | S4 — Yemek sipariş platformu |
 | VTYS ve sürümü | MariaDB 12.3 (LTS) |
 | Derinleşme modülleri | M4 — Uygulama katmanı, M5 — Analitik ve raporlama |
-| Varyasyon kuralları | Ders sorumlusu tarafından atanacak; İK-19 ve İK-20 olarak eklenecek |
+| Varyasyon kuralları | V3 — Durum makinesi (İK-19), V10 — Adres: il → ilçe → mahalle (İK-20); ders sorumlusu seçimi ekibe bıraktı (KG-13) |
 
 ## Kurulum
 

@@ -85,3 +85,24 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: Üst kayıt her zaman alt kayıtlardan önce eklendiği için "en az bir" koşulu ekleme anında hiçbir kısıtla denetlenemez; MariaDB'de ertelenebilir kısıt da yok. Kalemsiz sipariş ve seçeneksiz grup anlamsızdır, bu yüzden yordamla korunur. Yeni açılan bir restoranın teslimat bölgelerini, tanımlanan bir grubun da bağlanacağı ürünleri sonradan eklemesi olağandır; senaryo bunları zorunlu tutmaz.
 - Bedeli: Tam katılım ancak veriler yordam üzerinden eklenirse korunur; tabloya doğrudan ekleme yapan bir istemci kalemsiz sipariş oluşturabilir. Bu yüzden son kalemin silinmesi tetikleyiciyle de engellenir.
 - Yazan: C1H4N
+
+## KG-13 · 2026-12-19 · Varyasyon kurallarının seçimi
+- Seçenekler: V1–V12 arasından iki kural. Ders sorumlusu seçimi ekibe bıraktı.
+- Seçilen: V3 (durum makinesi, İK-19) ve V10 (il → ilçe → mahalle adres hiyerarşisi, İK-20)
+- Gerekçe: İkisi de S4'ün zorunlu kurallarında yok ve senaryoya doğal oturuyor: siparişin durum akışı zaten tanımlıydı (KG-10), adresler zaten mahalleye bağlıydı. V3, Ç8'deki "bildirimsel kısıtla ifade edilemeyen kural" ve "günlük tutan tetikleyici" gereksinimlerini karşılıyor; M4'te sipariş durumunu ilerletme kullanım durumu olarak gösterilecek. V10, M5'teki ilçe ve il düzeyinde ciro raporlarına temel oluyor. V8 (derin hiyerarşi), ürün ağacı (İK-01, İK-07) senaryoda zaten bulunduğu için seçilmedi. V5 (çok para birimi) ve V11 (iş günü) tek şehirde çalışan bir yemek platformuna doğal oturmuyor. V7 (eşzamanlı kapasite), seçmediğimiz M2 modülünün konusu.
+- Bedeli: ER'e üç varlık (SIPARIS_DURUMU, IL, ILCE) ve beş ilişki eklendi; şema büyüyor. Durum geçişleri artık tetikleyiciye bağlı olduğundan sipariş verisi (V3__veri.sql) izinli geçiş sırasına uygun üretilmeli.
+- Yazan: C1H4N
+
+## KG-14 · 2026-12-19 · Sipariş durum makinesinin modellenmesi (KG-10'un yerini alır)
+- Seçenekler: (a) KG-10'daki `CHECK (durum IN (…))` ile devam edip geçişleri tetikleyicinin içine yazmak, (b) durumları `siparis_durumu`, izinli geçişleri `durum_gecisi(eski_durum, yeni_durum)` tablosunda tutmak; geçmişi `siparis_durum_gecmisi` tablosuna yazmak
+- Seçilen: (b). İzinli geçişler: `alindi → hazirlaniyor`, `hazirlaniyor → yolda`, `yolda → teslim_edildi`, `alindi → iptal`, `hazirlaniyor → iptal`, `yolda → iptal`. Yeni sipariş `alindi` durumunda başlar.
+- Gerekçe: V3 durumların ve geçişlerin tabloda tanımlı olmasını istiyor; (a)'da kural kodun içine gömülü kalır ve değiştirmek için tetikleyiciyi yeniden yazmak gerekir. ER'de `SIPARIS_DURUMU` varlığı, `IZINLI_GECIS` öz-ilişkisi (eski/yeni rolleri), siparişin o anki durumu için `DURUMUNDA` ve geçmiş için `DURUM_GECMISI` (nitelik: `zaman`) ilişkileri oluştu. Geçiş çizgesinde döngü olmadığı için bir sipariş bir duruma en çok bir kez girer; geçmiş tablosunun anahtarı `(siparis_id, durum)` olabilir.
+- Bedeli: Siparişin o anki durumu hem `siparis.durum` sütununda hem de geçmişin son kaydında bulunur (bilinçli tekrar; tutarlılığı aynı tetikleyici korur). İleride geri dönüşlü bir geçiş (ör. `yolda → hazirlaniyor`) eklenirse geçmiş tablosunun anahtarına zaman da eklenmeli.
+- Yazan: C1H4N
+
+## KG-15 · 2026-12-19 · Adres hiyerarşisi: il, ilçe ve mahalle
+- Seçenekler: (a) `mahalle` tablosunda il ve ilçeyi metin sütunu olarak tutmak (önceki ER taslağı), (b) `il`, `ilce` ve `mahalle` ayrı tablolar, her biri bir üstüne FK ile bağlı
+- Seçilen: (b)
+- Gerekçe: V10 serbest metin il/ilçeyi yasaklıyor. (a)'da il ve ilçe her mahalle satırında tekrarlanır; aynı ilçe farklı yazımlarla ("Ortahisar", "ORTAHİSAR") girilebilir ve bir ilçenin adını düzeltmek için bütün mahalle satırları güncellenmelidir (güncelleme anomalisi). (b)'de ilçe düzeyinde rapor tek bir birleştirmeyle yapılır. Mahalle ve ilçe adları yalnız kendi üst birimi içinde tekildir (`UNIQUE(ilce_id, ad)`, `UNIQUE(il_id, ad)`): farklı ilçelerde aynı adlı mahalle bulunabilir.
+- Bedeli: Adres gösteren her sorgu iki birleştirme daha yapar. İl ve ilçe referans verisi kurulumda (V3__veri.sql) yüklenmeli. İl ve ilçenin ilişkiye katılımı (0,N) bırakıldı (KG-12 ile aynı gerekçe).
+- Yazan: C1H4N

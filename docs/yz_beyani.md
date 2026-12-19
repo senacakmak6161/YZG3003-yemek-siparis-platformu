@@ -29,3 +29,16 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Her yeni İK'nin ER'de karşılığı olduğu ve karar günlüğüne bağlandığı denetlendi.
   - Ayrı bir Claude oturumu, belgeleri yönergeye karşı bağımsız olarak gözden geçirdi; bulduğu hatalar (KG-07'deki özyineleme gerekçesi, KG-10'daki ENUM iddiası vb.) düzeltildi.
   - Ekip, değişiklikleri K1 gözden geçirmesinde (issue #8) inceleyecek ve savunmada açıklayabilecek biçimde gözden geçirecek.
+
+## YZ-03 · 2026-12-19
+- **Araç ve sürümü:** Claude Code (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:**
+  - Varyasyon kuralı seçimi için seçeneklerin karşılaştırılması (ekip V3 ve V10'u seçti)
+  - `docs/is_kurallari.md`: İK-19 (V3) ve İK-20 (V10) metinleri ve mekanizmaları, İK-22'nin mekanizmasının güncellenmesi, senaryo anlatımına durum makinesi ve adres hiyerarşisinin eklenmesi
+  - `docs/er_diyagrami.dot` ve `.pdf`: SIPARIS_DURUMU, IL ve ILCE varlıkları; IZINLI_GECIS, DURUMUNDA, DURUM_GECMISI, MAHALLESI ve ILCESI ilişkileri
+  - Karar günlüğü KG-13 – KG-15 kayıtlarının metni
+- **Örnek istem:** "Önerilen, yapması zor olmayan ama şartları karşılayan hangisiyse onu seç."
+- **Çıktının doğrulanması:**
+  - İK-19 ve İK-20'nin yönergedeki V3 ve V10 tanımlarının bütün parçalarını (tablo, red, günlük; referans tabloları, serbest metin yasağı, ilçe raporu) kapsadığı karşılaştırıldı.
+  - ER'de il/ilçe metin niteliklerinin kaldırıldığı, yeni ilişkilerin her kenarında (min,max) bulunduğu ve yabancı anahtar niteliği eklenmediği denetlendi.
+  - Bütün İK ve KG çapraz başvurularının var olan kayıtlara işaret ettiği betikle denetlendi.
