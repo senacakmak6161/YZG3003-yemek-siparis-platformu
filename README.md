@@ -36,6 +36,16 @@ mariadb -u root -p --abort-source-on-error -e "source kur.sql" yemek_siparis
 
 `--abort-source-on-error` zorunludur: `kur.sql` göç dosyalarını `source` ile çağırır ve MariaDB istemcisi bu seçenek olmadan çağrılan dosyadaki hatadan sonra devam eder, sonunda da 0 (başarılı) koduyla çıkar. Seçenekle ilk hatada durur ve 1 koduyla çıkar.
 
+### Kural testleri
+
+Kurulumdan sonra aynı veritabanında çalıştırılır (PowerShell'de: `-e "source tests/kural_testleri.sql"`):
+
+```bash
+mariadb -u root -p --table yemek_siparis < tests/kural_testleri.sql
+```
+
+Her test, bir cümlenin döndürdüğü hata numarasını ve reddeden kısıtın adını izlenebilirlik tablosundakiyle karşılaştırır ve sonuç tablosu basılır. Testlerin verisi transaction içinde eklenip sonda geri alındığından veritabanında iz kalmaz. Kalan test varsa dosya SQLSTATE 45999 hatasıyla ve 1 koduyla biter.
+
 ## Depo düzeni
 
 ```

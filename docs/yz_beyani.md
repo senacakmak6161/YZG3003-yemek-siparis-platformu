@@ -59,3 +59,23 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - 70'ten çok denemelik geçici bir betikle kısıtlar ve silme eylemleri sınandı; her ihlalin beklenen hata kodunu ve kısıt adını verdiği denetlendi. Bu betik depodaki `tests/kural_testleri.sql` dosyasının yerine geçmez.
   - Karar günlüğündeki MariaDB davranışları (1901 hataları, `TIMESTAMP` dönüşümü, `PRIMARY` adı, istemcinin hatada durmaması) sunucuda denendi.
   - Ekip, savunmada açıklayabilmek için dosyaları gözden geçirecek.
+
+## YZ-05 · 2026-12-20
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** `docs/kural_izlenebilirlik.md` tablosunun ilk taslağı: adlandırma ve hata kodu kuralları, her İK için mekanizma, planlanan nesne adları, test kimlikleri ve K2/K3 ayrımı
+- **Örnek istem:** "İş kuralları listesine göre izlenebilirlik tablosunu hazırla: kural, mekanizma, nesne, test, beklenen hata."
+- **Çıktının doğrulanması:** 26 kuralın her birinin tabloda bir satırı olduğu ve mekanizmaların `docs/is_kurallari.md` ile çelişmediği karşılaştırıldı. Bu kayıt 23.12.2026'da, unutulduğu fark edilince eklendi.
+- **Yazan:** senacakmak6161
+
+## YZ-06 · 2026-12-23
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:**
+  - `tests/kural_testleri.sql`: test düzeneği (hata numarasını ve reddeden kısıtın adını beklenenle karşılaştıran yordam, transaction ve ROLLBACK ile fikstür, sonuç tablosu, kalan testte 45999 hatası) ve K2 kapsamındaki 17 kuralın 60 testi. Kısıt adı denetimi, 20.12.2026'da Claude Code ile yazılan ve depoya gönderilmeyen ilk düzenek taslağından alındı.
+  - `docs/kural_izlenebilirlik.md`: eklenen test kimlikleri; README'deki test komutu
+- **Örnek istem:** "Benim görevlerimi yapalım." (kural testleri, #15)
+- **Çıktının doğrulanması:**
+  - Testler, V1 ve V2 kurulmuş boş bir veritabanında çalıştırıldı: 60 testin 60'ı geçti, sonrasında veritabanında test verisi ve yardımcı yordam kalmadığı denetlendi.
+  - Düzeneğin hatayı yakaladığı sınandı: `ck_degerlendirme_puan` kaldırılınca T-15b ve T-15c KALDI oldu ve dosya 1 koduyla bitti.
+  - Bir testte bilerek yanlış kısıt adı beklendiğinde, hata numarası doğru olsa da test KALDI oldu.
+  - Testler MariaDB 10.11'de denendi; ekip MariaDB 12.3'te ve V3 yüklüyken yeniden çalıştıracak.
+- **Yazan:** senacakmak6161

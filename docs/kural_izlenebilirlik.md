@@ -2,7 +2,7 @@
 
 Her iş kuralının (İK) veritabanında hangi mekanizmayla sağlandığını, hangi nesnenin bunu yaptığını ve hangi testle sınandığını gösterir. Kuralların metni `docs/is_kurallari.md` dosyasındadır.
 
-> **Durum (K2):** PK, UNIQUE, FK ve CHECK adları `V1__sema.sql` ve `V2__kisitlar.sql` ile kesinleşti. `trg_` ve `sp_` adları V5 yazılana kadar plandır. Bir ad değişirse bu tablo da aynı commit'te güncellenir.
+> **Durum (K2):** PK, UNIQUE, FK ve CHECK adları `V1__sema.sql` ve `V2__kisitlar.sql` ile kesinleşti. `trg_` ve `sp_` adları V5 yazılana kadar plandır. Bir ad değişirse bu tablo da aynı commit'te güncellenir. K2 kapsamındaki 17 kuralın 60 testi `tests/kural_testleri.sql` dosyasındadır.
 
 ## Adlandırma ve hata kodu kuralları
 
@@ -28,26 +28,26 @@ Her iş kuralının (İK) veritabanında hangi mekanizmayla sağlandığını, h
 | İK-03 | Saklı yordam + tetikleyici | `sp_siparis_onayla`, `trg_siparis_bi_bolge` | T-03a, T-03b (kapalı saatte sipariş), T-03c (teslimat bölgesi dışı), T-03d (asgari sepetin altı), T-03e (gece yarısını geçen saatte kabul, KG-06) | 45003 | K3 |
 | İK-04 | Tetikleyici | `trg_siparis_kalemi_bi_fiyat`, `trg_kalem_secenek_bi_fiyat` | T-04a (ürün fiyatı değişince eski kalemin fiyatı aynı kalır) | — | K3 |
 | İK-05 | UNIQUE + tetikleyici | `uq_degerlendirme_siparis`, `trg_degerlendirme_bi_kosul` | T-05a, T-05b (teslim edilmemiş sipariş), T-05c (7 gün geçmiş), T-05d (ikinci değerlendirme) | 45005, 1062 | K3 |
-| İK-06 | FK + UNIQUE | `fk_urun_restoran`, `uq_urun_restoran_ad` | T-06a, T-06b (aynı restoranda aynı ad), T-06c (olmayan restoran) | 1062, 1452 | K2 |
-| İK-07 | CHECK + bileşik FK + tetikleyici | `ck_menu_icerik_kendisi`, `ck_menu_icerik_tur`, `fk_menu_icerik_menu`, `trg_menu_icerik_bi_dongu` | T-07a, T-07b (kendini içerme), T-07c (dolaylı döngü), T-07d (tekil ürüne bileşen) | 4025 (T-07b), 45007 (T-07c), 1452 (T-07d) | K2 (CHECK, FK) / K3 (tetikleyici) |
-| İK-08 | CHECK | `ck_urun_fiyat`, `ck_secenek_ek_fiyat`, `ck_siparis_kalemi_miktar`, `ck_menu_icerik_miktar`, `ck_restoran_asgari_sepet`, `ck_teslimat_bolgesi_ucret`, `ck_teslimat_bolgesi_sure`, `ck_urun_porsiyon`, `ck_urun_kisi`, `ck_siparis_teslimat_ucreti`, `ck_siparis_kalemi_fiyat`, `ck_kalem_secenek_fiyat` | T-08a, T-08b (negatif fiyat), T-08c (sıfır miktar) | 4025 | K2 |
-| İK-09 | CHECK + saklı yordam + tetikleyici | `ck_secenek_grubu_sinir`, `sp_secenek_grubu_ekle`, `trg_secenek_bd_sayi`, `trg_secenek_grubu_bu_sayi` | T-09a, T-09b (en_az > en_cok), T-09c (en_cok > seçenek sayısı) | 4025, 45009 | K2 (CHECK) / K3 (kalan) |
-| İK-10 | Bileşik FK | `fk_siparis_kalemi_siparis`, `fk_siparis_kalemi_urun` | T-10a, T-10b (başka restoranın ürünü) | 1452 | K2 |
+| İK-06 | FK + UNIQUE | `fk_urun_restoran`, `uq_urun_restoran_ad` | T-06a, T-06b (aynı restoranda aynı ad), T-06c (olmayan restoran), T-06d (aynı ad başka restoranda kabul) | 1062, 1452 | K2 |
+| İK-07 | CHECK + bileşik FK + tetikleyici | `ck_menu_icerik_kendisi`, `ck_menu_icerik_tur`, `fk_menu_icerik_menu`, `trg_menu_icerik_bi_dongu` | T-07a, T-07b (kendini içerme), T-07c (dolaylı döngü), T-07d (tekil ürüne bileşen), T-07e (bileşeni olan menü tekil ürüne çevriliyor) | 4025 (T-07b), 45007 (T-07c), 1452 (T-07d), 1451 (T-07e) | K2 (CHECK, FK) / K3 (tetikleyici) |
+| İK-08 | CHECK | `ck_urun_fiyat`, `ck_secenek_ek_fiyat`, `ck_siparis_kalemi_miktar`, `ck_menu_icerik_miktar`, `ck_restoran_asgari_sepet`, `ck_teslimat_bolgesi_ucret`, `ck_teslimat_bolgesi_sure`, `ck_urun_porsiyon`, `ck_urun_kisi`, `ck_siparis_teslimat_ucreti`, `ck_siparis_kalemi_fiyat`, `ck_kalem_secenek_fiyat` | T-08a, T-08b (negatif fiyat), T-08c (sıfır miktar), T-08d – T-08g (negatif ek fiyat, sıfır bileşen miktarı, negatif asgari sepet, sıfır teslim süresi) | 4025 | K2 |
+| İK-09 | CHECK + saklı yordam + tetikleyici | `ck_secenek_grubu_sinir`, `sp_secenek_grubu_ekle`, `trg_secenek_bd_sayi`, `trg_secenek_grubu_bu_sayi` | T-09a, T-09b (en_az > en_cok), T-09c (en_cok > seçenek sayısı), T-09d (en_cok = 0) | 4025, 45009 | K2 (CHECK) / K3 (kalan) |
+| İK-10 | Bileşik FK | `fk_siparis_kalemi_siparis`, `fk_siparis_kalemi_urun` | T-10a, T-10b (başka restoranın ürünü), T-10c (kalemin restoranı siparişinkinden farklı) | 1452 | K2 |
 | İK-11 | Tetikleyici | `trg_kalem_secenek_bi_grup` | T-11a, T-11b (ürüne bağlı olmayan gruptan seçenek) | 45011 | K3 |
 | İK-12 | Çok sütunlu CHECK | `ck_siparis_zaman` | T-12a, T-12b (teslim zamanı sipariş zamanından önce) | 4025 | K2 |
-| İK-13 | Çok sütunlu CHECK | `ck_siparis_kurye` | T-13a, T-13b (kuryesiz "yolda" sipariş) | 4025 | K2 |
+| İK-13 | Çok sütunlu CHECK | `ck_siparis_kurye` | T-13a, T-13b (kuryesiz "yolda" sipariş), T-13c (yoldaki siparişin kuryesi kaldırılıyor) | 4025 | K2 |
 | İK-14 | UNIQUE | `uq_musteri_eposta` | T-14a, T-14b (aynı e-posta), T-14c (büyük/küçük harf farkı: "INFO@…" ve "info@…") | 1062 | K2 |
-| İK-15 | CHECK | `ck_degerlendirme_puan` | T-15a, T-15b (puan 6) | 4025 | K2 |
+| İK-15 | CHECK | `ck_degerlendirme_puan` | T-15a, T-15b (puan 6), T-15c (puan 0) | 4025 | K2 |
 | İK-16 | Tetikleyici (bilinçli denormalizasyon) | `trg_siparis_kalemi_ai_toplam`, `trg_siparis_kalemi_au_toplam`, `trg_siparis_kalemi_ad_toplam`, `trg_kalem_secenek_ai_toplam`, `trg_kalem_secenek_ad_toplam`, `trg_siparis_bu_toplam` | T-16a (kalem eklenince toplam güncellenir), T-16b (kalem silinince toplam güncellenir) | — | K3 |
 | İK-17 | Bileşik FK | `fk_siparis_adres` | T-17a, T-17b (başka müşterinin adresi) | 1452 | K2 |
-| İK-18 | Bileşik PK + CHECK | `pk_calisma_saati`, `ck_calisma_saati_ayni` | T-18a, T-18b (aynı güne ikinci kayıt), T-18c (açılış = kapanış) | 1062, 4025 | K2 |
+| İK-18 | Bileşik PK + CHECK | `pk_calisma_saati`, `ck_calisma_saati_ayni` | T-18a, T-18b (aynı güne ikinci kayıt), T-18c (açılış = kapanış), T-18d (gün 8) | 1062, 4025 | K2 |
 | İK-19 | FK + tetikleyici (V3) | `fk_siparis_durum`, `fk_durum_gecisi_eski`, `fk_durum_gecisi_yeni`, `trg_siparis_bi_baslangic`, `trg_siparis_bu_gecis`, `trg_siparis_aiu_gecmis` | T-19a (izinli geçiş + geçmişe kayıt), T-19b (izinsiz geçiş: `teslim_edildi → alindi`), T-19c (`alindi` dışında başlangıç) | 45019 | K3 |
-| İK-20 | FK zinciri + UNIQUE (V10) | `fk_mahalle_ilce`, `fk_ilce_il`, `fk_adres_mahalle`, `uq_ilce_il_ad`, `uq_mahalle_ilce_ad` | T-20a, T-20b (olmayan ilçeye mahalle), T-20c (aynı ilçede aynı adlı mahalle) | 1452, 1062 | K2 |
+| İK-20 | FK zinciri + UNIQUE (V10) | `fk_mahalle_ilce`, `fk_ilce_il`, `fk_adres_mahalle`, `uq_ilce_il_ad`, `uq_mahalle_ilce_ad` | T-20a, T-20b (olmayan ilçeye mahalle), T-20c (aynı ilçede aynı adlı mahalle), T-20d (aynı ad başka ilçede kabul), T-20e (olmayan mahalleye adres), T-20f (mahallesi olan ilçe siliniyor) | 1452, 1062, 1451 | K2 |
 | İK-21 | FK + bileşik FK | `fk_secenek_grubu_restoran`, `fk_urun_secenek_grubu_urun`, `fk_urun_secenek_grubu_grup` | T-21a, T-21b (başka restoranın grubu) | 1452 | K2 |
-| İK-22 | FK + çok sütunlu CHECK | `fk_siparis_durum`, `ck_siparis_durum_teslim` | T-22a, T-22b (geçersiz durum), T-22c ("teslim edildi" ama teslim zamanı boş) | 1452, 4025 | K2 |
+| İK-22 | FK + çok sütunlu CHECK | `fk_siparis_durum`, `ck_siparis_durum_teslim` | T-22a, T-22b (geçersiz durum), T-22c ("teslim edildi" ama teslim zamanı boş), T-22d (teslim edilmemiş siparişte teslim zamanı dolu) | 1452, 4025 | K2 |
 | İK-23 | Tetikleyici | `trg_siparis_bi_teslimat_ucreti` | T-23a (restoran ücreti değişince eski sipariş aynı kalır) | — | K3 |
 | İK-24 | Üretilen sütun + UNIQUE (koşullu benzersizlik) | `uq_adres_varsayilan` | T-24a, T-24b (ikinci varsayılan adres), T-24c (birden çok varsayılan olmayan adres kabul) | 1062 | K2 |
-| İK-25 | NOT NULL + CHECK | `ck_urun_tur`, `ck_urun_alt_sinif` | T-25a, T-25b (geçersiz tür), T-25c (türü boş), T-25d (menüde porsiyon gramajı) | 4025, 1048 | K2 |
+| İK-25 | NOT NULL + CHECK | `ck_urun_tur`, `ck_urun_alt_sinif` | T-25a, T-25b (geçersiz tür), T-25c (türü boş), T-25d (menüde porsiyon gramajı), T-25e (tekil üründe porsiyon gramajı boş) | 4025, 1048 | K2 |
 | İK-26 | Saklı yordam + tetikleyici | `sp_siparis_onayla`, `trg_siparis_kalemi_bd_son` | T-26a, T-26b (kalemsiz sipariş), T-26c (son kalemin silinmesi) | 45026 | K3 |
 | İK-27 | Bileşik FK | `fk_menu_icerik_menu`, `fk_menu_icerik_bilesen` | T-27a, T-27b (menüde başka restoranın ürünü) | 1452 | K2 |
 | İK-28 | Tetikleyici | `trg_adres_bu_mahalle` | T-28a (siparişi olmayan adresin mahallesi değişir), T-28b (siparişi olan adresin mahallesi değişmez) | 45028 | K3 |
