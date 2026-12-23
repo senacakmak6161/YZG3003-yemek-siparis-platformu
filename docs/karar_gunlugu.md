@@ -106,3 +106,77 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: V10 serbest metin il/ilçeyi yasaklıyor. (a)'da il ve ilçe her mahalle satırında tekrarlanır; aynı ilçe farklı yazımlarla ("Ortahisar", "ORTAHİSAR") girilebilir ve bir ilçenin adını düzeltmek için bütün mahalle satırları güncellenmelidir (güncelleme anomalisi). (b)'de ilçe düzeyinde rapor tek bir birleştirmeyle yapılır. Mahalle ve ilçe adları yalnız kendi üst birimi içinde tekildir (`UNIQUE(ilce_id, ad)`, `UNIQUE(il_id, ad)`): farklı ilçelerde aynı adlı mahalle bulunabilir.
 - Bedeli: Adres gösteren her sorgu iki birleştirme daha yapar. İl ve ilçe referans verisi kurulumda (V3__veri.sql) yüklenmeli. İl ve ilçenin ilişkiye katılımı (0,N) bırakıldı (KG-12 ile aynı gerekçe).
 - Yazan: C1H4N
+
+## KG-16 · 2026-12-23 · URUN uzmanlaşmasının tablolara eşlenmesi
+- Seçenekler: (a) `urun`, `tekil_urun` ve `menu` için ayrı tablolar, (b) yalnız alt sınıf tabloları, (c) `tur` sütunlu tek `urun` tablosu, (d) her alt sınıf için bayrak sütunu
+- Seçilen: (c)
+- Gerekçe: Uzmanlaşma tam ve ayrık; tek değerli, `NOT NULL` bir `tur` sütunu bunu doğrudan ifade ediyor (İK-25). Alt sınıfların yalnız birer niteliği var. (a)'da alt tabloda satırı olmayan ürün bildirimsel olarak engellenemez. (b)'de sipariş kalemi ve menü içeriği tek FK ile "herhangi bir ürüne" bağlanamaz. (d) örtüşen uzmanlaşma içindir.
+- Bedeli: Her satırda `porsiyon_gram` ya da `kisi_sayisi` NULL'dır. Doğru sütunun dolu olmasını `ck_urun_alt_sinif` sağlar; yeni bir alt sınıf eklenirse iki CHECK de değişmelidir.
+- Yazan: C1H4N
+
+## KG-17 · 2026-12-23 · Aynı restoran ve menü türü kurallarının bileşik FK ile sağlanması
+- Seçenekler: (a) tek sütunlu FK'ler + tetikleyici, (b) kuralın gerektirdiği sütunu alt tabloya da koyup bileşik FK kurmak
+- Seçilen: (b). `siparis_kalemi`, `urun_secenek_grubu` ve `menu_icerik` tablolarında `restoran_id`; `menu_icerik` tablosunda ayrıca `menu_tur` (CHECK ile hep `'menu'`) bulunur.
+- Gerekçe: Bildirimsel kısıt eşzamanlı işlemlerde de geçerlidir ve üst kayıt değişirken de korur: bileşeni olan bir menü tekil ürüne çevrilemez (1451). KG-03'te "yalnız MENU bileşen içerebilir" kuralının tetikleyici gerektirdiği yazılmıştı; `menu_tur` sütunuyla buna gerek kalmadı. İK-07'nin yalnız dolaylı döngü denetimi tetikleyicide kalıyor. Şema yazılırken bir menünün başka restoranın ürününü içermesini hiçbir kuralın yasaklamadığı görüldü; İK-27 eklendi.
+- Bedeli: Bu sütunlar anahtarın bir parçasına bağlıdır, tablolar 2NF'yi bilinçli olarak bozar; Ç4'te gerekçelendirilecek. Tekrar tutarsızlaşamaz, çünkü FK değeri üst kayıttakiyle aynı olmaya zorlar. Hedef sütunlar için ek `UNIQUE` indeksleri gerekir. Ekleme yapan `restoran_id` değerini de vermelidir.
+- Yazan: C1H4N
+
+## KG-18 · 2026-12-23 · Zamanların saat dilimi bilgisiyle tutulması
+- Seçenekler: (a) `DATETIME`, (b) `DATETIME` + ayrı saat dilimi sütunu, (c) `TIMESTAMP`
+- Seçilen: (c). `siparis_zamani`, `teslim_zamani`, `siparis_durum_gecmisi.zaman` ve `degerlendirme.zaman` için.
+- Gerekçe: MariaDB'de `timestamptz` yok. `TIMESTAMP` girilen değeri oturumun saat diliminden UTC'ye çevirip saklar, okurken oturumun saat dilimine çevirir; PostgreSQL'deki `timestamptz` gibi davranır. Denendi: +03:00 oturumunda yazılan 01:30, +00:00 oturumunda 22:30 (önceki gün) okunuyor; `DATETIME` iki oturumda da 01:30 gösteriyor. Çalışma saatleri (`TIME`) bir an değil, restoranın yerel saatidir; saat dilimi taşımaz.
+- Bedeli: Oturumun saat dilimi doğru olmalıdır. Yerel saatle zaman yazan ya da çalışma saatiyle karşılaştıran betik ve uygulama (V3, testler, İK-03 yordamı, M4) önce `SET time_zone = '+03:00'` çalıştırmalıdır. `'Europe/Istanbul'` adı, saat dilimi tabloları yüklü olmayan boş kurulumda 1298 hatası verir.
+- Yazan: C1H4N
+
+## KG-19 · 2026-12-23 · Harmanlama
+- Seçenekler: (a) veritabanının varsayılan harmanlamasına güvenmek, (b) harmanlamayı her tabloda açıkça yazmak
+- Seçilen: (b). Metinler `utf8mb4_turkish_ci`; `eposta` `ascii_general_ci`; `durum` ve `tur` kodları `ascii_nopad_bin`.
+- Gerekçe: MariaDB 12.3'ün varsayılanı `utf8mb4_uca1400_ai_ci`'dir; veritabanı README'dekinden farklı açılırsa sıralama ve benzersizlik değişirdi. (b) ile latin1 varsayılanlı bir veritabanında da aynı şema kuruldu. Türkçe harmanlamada "INFO" ile "info" farklıdır, bu yüzden e-posta için kullanılamaz (İK-14); `ascii_general_ci` ikisini eşit sayar. K1'de düşünülen küçük harfe çevirmeye gerek kalmadı.
+- Bedeli: Türkçe karakterli e-posta kabul edilmez (1366). Kodlar büyük/küçük harfe ve sondaki boşluğa duyarlıdır: `'ALINDI'` ve `'yolda '` reddedilir. `ascii_bin` ile `'yolda '` CHECK ve FK'den geçip boşluklu saklanıyordu (denendi).
+- Yazan: C1H4N
+
+## KG-20 · 2026-12-23 · FK'lerin ON DELETE eylemleri
+- Seçenekler: her FK için RESTRICT, CASCADE ya da SET NULL
+- Seçilen: Alt kayıt üst kaydın parçasıysa ve tek başına anlamı yoksa CASCADE, diğerlerinde RESTRICT. SET NULL kullanılmadı.
+- Gerekçe (CASCADE, 10 FK):
+  - `fk_calisma_saati_restoran`, `fk_teslimat_bolgesi_restoran`: restoranın tanım bilgileri. Ürünü ya da siparişi olan restoran zaten silinemez.
+  - `fk_menu_icerik_menu`: menü silinince içerik listesi de silinir. `fk_urun_secenek_grubu_urun`: ürünün grup bağları.
+  - `fk_secenek_grup`: seçenek yalnız grubunun içinde anlamlıdır.
+  - `fk_musteri_telefon_musteri`, `fk_adres_musteri`: müşterinin iletişim bilgileri. Siparişi olan müşteri zaten silinemez.
+  - `fk_siparis_kalemi_siparis` (zayıf varlık), `fk_kalem_secenek_kalem`, `fk_siparis_durum_gecmisi_siparis`: siparişin parçaları.
+- Gerekçe (RESTRICT, 19 FK):
+  - Satış geçmişi korunur: `fk_siparis_musteri`, `fk_siparis_adres`, `fk_siparis_restoran`, `fk_siparis_kurye`, `fk_siparis_kalemi_urun`, `fk_kalem_secenek_secenek`, `fk_degerlendirme_siparis`.
+  - Kullanılan referans kaydı silinmez: `fk_ilce_il`, `fk_mahalle_ilce`, `fk_adres_mahalle`, `fk_teslimat_bolgesi_mahalle`, `fk_siparis_durum`, `fk_siparis_durum_gecmisi_durum`, `fk_durum_gecisi_eski`, `fk_durum_gecisi_yeni`.
+  - Restoranın kataloğu yanlışlıkla topluca silinmez: `fk_urun_restoran`, `fk_secenek_grubu_restoran`.
+  - `fk_menu_icerik_bilesen`: bileşen sessizce silinirse menünün içeriği ve fiyat kuralı (İK-01) bozulur. `fk_urun_secenek_grubu_grup`: ürünlere bağlı grup önce ürünlerden çıkarılmalıdır.
+- SET NULL neden yok: NULL alabilen tek FK `siparis.kurye_id`. Kurye silinince NULL yapmak "yolda" siparişi kuryesiz bırakır, İK-13'ü çiğnerdi. MariaDB de `ck_siparis_kurye` içinde geçen bir sütunda SET NULL'a izin vermiyor (1901, denendi).
+- Bedeli: Satılmış ürün ve seçenek, sipariş vermiş müşteri, siparişte kullanılmış adres, sipariş taşımış kurye ve siparişi olan restoran silinemez. CASCADE ile silinen satırlarda MariaDB tetikleyici çalıştırmaz; V5'teki silme tetikleyicileri yalnız doğrudan silmede devreye girer. Sipariş silinirken istenen de budur: "son kalem silinemez" kuralı (İK-26) siparişin tamamının silinmesini engellemez.
+- Yazan: C1H4N
+
+## KG-21 · 2026-12-23 · FK'lerin ON UPDATE eylemi
+- Seçenekler: (a) CASCADE, (b) RESTRICT
+- Seçilen: (b), 29 FK'nin hepsinde
+- Gerekçe: Üst anahtarlar anlam taşımayan otomatik artan sayılar ya da sabit durum kodlarıdır, değişmeleri için neden yoktur; değişiklik denemesi hatadır. Bileşik FK'lerde RESTRICT ayrıca kural korur: satılmış bir ürün başka restorana taşınamaz, bileşeni olan menünün türü değiştirilemez.
+- Bedeli: Durum kodunu yeniden adlandırmak elle göç gerektirir (yeni kod ekle, siparişleri güncelle, eskisini sil). KG-11'de sorulan kısıtlama denendi: `adres.musteri_id` FK'sinde ON DELETE CASCADE çalışıyor. ON UPDATE CASCADE, üretilen sütun `STORED` ise reddediliyor (1901), `VIRTUAL` ise kabul ediliyor. Sütun `VIRTUAL` yapıldı.
+- Yazan: C1H4N
+
+## KG-22 · 2026-12-23 · Birincil anahtar adları
+- Seçenekler: (a) `pk_` adını yazmamak, (b) `CONSTRAINT pk_<tablo> PRIMARY KEY` yazmak
+- Seçilen: (b)
+- Gerekçe: Yönerge kısıt adlarında `pk_` önekini istiyor. MariaDB bu adı kabul ediyor, ama saklamıyor: birincil anahtar her zaman `PRIMARY` adını alıyor (denendi).
+- Bedeli: 1062 hata iletisinde `pk_calisma_saati` yerine `PRIMARY` görünür; testler ada değil hata koduna bakmalıdır.
+- Yazan: C1H4N
+
+## KG-23 · 2026-12-23 · Durum ve geçiş satırlarının V2'de yüklenmesi
+- Seçenekler: (a) örnek veriyle birlikte V3'te, (b) kısıtlarla birlikte V2'de
+- Seçilen: (b)
+- Gerekçe: `siparis_durumu` ve `durum_gecisi` satırları örnek veri değil, İK-19 ve İK-22'nin tanımıdır. `siparis.durum` sütununun varsayılanı `'alindi'` bu satır olmadan FK hatası verir. Örnek veri olmadan kurulan şema da kuralları doğru uygular.
+- Bedeli: V3 bu iki tabloya satır eklememelidir (eklerse 1062).
+- Yazan: C1H4N
+
+## KG-24 · 2026-12-23 · Siparişte kullanılmış adresin mahallesi
+- Seçenekler: (a) adresin serbestçe değişmesine izin vermek, (b) mahalleyi siparişe kopyalamak, (c) siparişte kullanılmış adresin mahallesinin değişmesini reddetmek
+- Seçilen: (c), V5'te BEFORE UPDATE tetikleyicisi `trg_adres_bu_mahalle` (İK-28, 45028)
+- Gerekçe: (a)'da müşteri adresinin mahallesini değiştirince eski siparişlerin cirosu da yeni mahalleye ve ilçeye kayar (denendi); İK-20'deki ilçe raporu ve M5 bozulur. (b), her siparişte adresten türetilebilen bir sütunu daha tekrarlar. Taşınan müşteri için doğal işlem yeni bir adres kaydı eklemektir.
+- Bedeli: Kural V5'e kadar korunmaz. Siparişte kullanılmış adreste yanlış girilen mahalle düzeltilemez, yeni adres eklenmelidir.
+- Yazan: C1H4N
