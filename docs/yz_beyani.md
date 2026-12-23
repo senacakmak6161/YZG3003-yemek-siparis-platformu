@@ -42,3 +42,20 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - İK-19 ve İK-20'nin yönergedeki V3 ve V10 tanımlarının bütün parçalarını (tablo, red, günlük; referans tabloları, serbest metin yasağı, ilçe raporu) kapsadığı karşılaştırıldı.
   - ER'de il/ilçe metin niteliklerinin kaldırıldığı, yeni ilişkilerin her kenarında (min,max) bulunduğu ve yabancı anahtar niteliği eklenmediği denetlendi.
   - Bütün İK ve KG çapraz başvurularının var olan kayıtlara işaret ettiği betikle denetlendi.
+
+## YZ-04 · 2026-12-23
+- **Araç ve sürümü:** Claude Code (Anthropic), Claude Opus 5.6
+- **Ne için kullanıldı:**
+  - `docs/iliskisel_sema.md`: ER'den ilişkisel şemaya 7 adımlı dönüşüm ve EER eşlemesi (Ç3)
+  - `sql/V1__sema.sql` ve `sql/V2__kisitlar.sql` (Ç5)
+  - Karar günlüğü KG-16 – KG-24 kayıtlarının metni
+  - `docs/is_kurallari.md`: İK-27 ve İK-28'in eklenmesi; İK-07, İK-14 ve İK-25 mekanizmalarının kesinleştirilmesi
+  - `docs/kural_izlenebilirlik.md`: nesne adlarının V1 ve V2 ile eşitlenmesi, testlerin K3'te de geçmesi için notlar
+  - README'deki kurulum komutunun düzeltilmesi (`--abort-source-on-error`)
+- **Örnek istem:** "Her şeyi son duruma getir ve benim yapmam gerekenler varsa bunları tamamla."
+- **Çıktının doğrulanması:**
+  - V1 ve V2, MariaDB 12.3.4'ün boş kurulumunda hatasız çalıştı; varsayılan harmanlaması farklı (latin1) bir veritabanında da aynı şemayı kurdu.
+  - Ayrı bir Claude oturumu şemayı ER'e ve yönergeye karşı bağımsız olarak denetledi; bulduğu hatalar (sondaki boşluğu kabul eden kod sütunları, sipariş verilmiş adresin mahallesinin değişebilmesi, dönüşüm belgesindeki eksik FK'ler) düzeltildi ya da kurala bağlandı.
+  - 70'ten çok denemelik geçici bir betikle kısıtlar ve silme eylemleri sınandı; her ihlalin beklenen hata kodunu ve kısıt adını verdiği denetlendi. Bu betik depodaki `tests/kural_testleri.sql` dosyasının yerine geçmez.
+  - Karar günlüğündeki MariaDB davranışları (1901 hataları, `TIMESTAMP` dönüşümü, `PRIMARY` adı, istemcinin hatada durmaması) sunucuda denendi.
+  - Ekip, savunmada açıklayabilmek için dosyaları gözden geçirecek.

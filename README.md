@@ -25,10 +25,16 @@ Komutlar depo kök dizininden çalıştırılır (`kur.sql`, `sql/` altındaki g
 
 ```bash
 mariadb -u root -p -e "CREATE DATABASE yemek_siparis CHARACTER SET utf8mb4 COLLATE utf8mb4_turkish_ci;"
-mariadb -u root -p yemek_siparis < kur.sql
+mariadb -u root -p --abort-source-on-error yemek_siparis < kur.sql
 ```
 
-`mariadb` istemcisi dosyadan okurken ilk hatada durur.
+PowerShell `<` yönlendirmesini desteklemez; orada ikinci komutun yerine şu kullanılır:
+
+```powershell
+mariadb -u root -p --abort-source-on-error -e "source kur.sql" yemek_siparis
+```
+
+`--abort-source-on-error` zorunludur: `kur.sql` göç dosyalarını `source` ile çağırır ve MariaDB istemcisi bu seçenek olmadan çağrılan dosyadaki hatadan sonra devam eder, sonunda da 0 (başarılı) koduyla çıkar. Seçenekle ilk hatada durur ve 1 koduyla çıkar.
 
 ## Depo düzeni
 
@@ -39,7 +45,7 @@ mariadb -u root -p yemek_siparis < kur.sql
 ├── sorgular/          Q01_….sql … Q15_….sql
 ├── tests/             kural_testleri.sql
 ├── modul/             modül betikleri, ölçümler, uygulama kodu
-└── docs/              rapor.pdf, er_diyagrami.pdf, kural_izlenebilirlik.md, karar_gunlugu.md, yz_beyani.md
+└── docs/              rapor.pdf, er_diyagrami.pdf, is_kurallari.md, iliskisel_sema.md, kural_izlenebilirlik.md, karar_gunlugu.md, yz_beyani.md
 ```
 
 ## Teslim takvimi
