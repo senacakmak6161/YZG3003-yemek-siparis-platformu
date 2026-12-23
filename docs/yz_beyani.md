@@ -96,3 +96,14 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Yordamdaki ROLLBACK bilerek kaldırıldığında 1 sipariş ve 2 kalem yarım kaldı, test KALDI oldu ve dosya 1 koduyla bitti.
 - **Yazan:** senacakmak6161
 
+## YZ-09 · 2026-12-23
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** M4 uygulamasının ilk sürümü (`modul/uygulama/`: bağlantı havuzu, 7 kullanım durumu, Türkçe hata iletileri, README); KG-26 ve KG-27 kayıtlarının metni
+- **Örnek istem:** "M4'e başlayalım."
+- **Çıktının doğrulanması:**
+  - V1 ve V2 kurulu bir veritabanında, deneme verisiyle her kullanım durumu hem geçerli hem kuralı çiğneyen girdilerle çalıştırıldı; 15 farklı reddin doğru Türkçe iletiye çevrildiği görüldü.
+  - Deneme sırasında havuzdan ikinci kez alınan bağlantıda geri almanın çalışmadığı fark edildi ve düzeltildi (KG-27); düzeltmeden sonra hatalı sipariş 8 kez denendi, hiçbir satır kalmadı.
+  - "Şu an açık" denetimi sınır saatlerle (01:30, 02:00, 17:59) denendi.
+  - Deneme verisi depoya eklenmedi; uygulama V3 geldiğinde onunla yeniden denenecek.
+- **Yazan:** senacakmak6161
+

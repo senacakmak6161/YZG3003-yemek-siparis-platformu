@@ -187,3 +187,21 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: İki yorum da kural metniyle uyumlu ve gerekçeleri yazılı. KG-07'deki yorum, bileşenleri en alta kadar açan yorumdan daha sıkıdır; KG-06, İK-18'deki "günde tek kayıt" kuralını korur. Cevap beklemek V5'teki İK-01 ve İK-03 yordamlarını geciktirirdi.
 - Bedeli: Savunmada farklı bir yorum istenirse değişiklik yeni bir V dosyasıyla yapılır ve testler yeniden çalıştırılır. 24 saat açık restoran gösterilemez (`acilis <> kapanis`); gerekirse 00:00–23:59:59 girilir. Senaryomuzda böyle bir restoran yoktur.
 - Yazan: senacakmak6161
+
+## KG-26 · 2026-12-23 · İş kurallarının veritabanında ve uygulamada sağlanması (M4)
+- Seçenekler: (a) kuralları uygulamada denetlemek, (b) kuralları veritabanında sağlamak, uygulamanın yalnız reddi Türkçe iletiye çevirmesi, (c) her kuralı iki yerde de denetlemek
+- Seçilen: (b), üç istisnayla:
+  - İK-05'in "yalnız siparişin sahibi değerlendirebilir" kısmı uygulamadadır: veritabanı, uygulamada hangi müşterinin oturum açtığını bilmez. Puan aralığı, tek değerlendirme ve 7 gün kuralı veritabanındadır.
+  - İK-03'ün teslimat bölgesi kısmı, sipariş eklenirken teslimat ücreti bölgeden okunduğu için uygulamada erkenden reddedilir; aynı kural V5'te tetikleyiciyle veritabanında da vardır.
+  - İK-26'nın "en az bir kalem" kısmı, kullanıcı hiç ürün seçmezse uygulamada reddedilir; veritabanında da sipariş onay yordamıyla sağlanır (V5).
+- Gerekçe: Veritabanı tek doğruluk kaynağıdır. Kurallar `mariadb` istemcisinden, M5 yüklemesinden ya da ileride yazılacak başka bir uygulamadan gelen verilere de uygulanır. Uygulama ile veritabanının kuralları birbirinden ayrışamaz. Fiyatlar kullanıcıdan alınmaz, sipariş anında veritabanından kopyalanır (İK-04, İK-23).
+- Bedeli: Kullanıcı hatayı veriyi gönderdikten sonra öğrenir. `hatalar.py` iletileri kısıt adlarına göre seçer; bir kısıt yeniden adlandırılırsa eşleme tablosu da güncellenmelidir.
+- Yazan: senacakmak6161
+
+## KG-27 · 2026-12-23 · Bağlantı havuzunda oturum ayarları (M4)
+- Seçenekler: (a) `autocommit` ve `time_zone` ayarlarını havuz kurulurken bir kez yapmak (`init_command`), (b) bağlantı havuzdan her alındığında yeniden yapmak ve transaction'ı `START TRANSACTION` ile açıkça başlatmak
+- Seçilen: (b)
+- Gerekçe: Havuz, geri bırakılan bağlantıyı sıfırlar (`COM_RESET_CONNECTION`); sıfırlama oturum değişkenlerini sunucunun varsayılanına döndürür. (a) ile denendi: bağlantı ikinci kez kullanıldığında `autocommit` açıktı, hatalı bir siparişin ilk kalemi kalıcı oldu ve geri alma işe yaramadı. Saat dilimi de +03:00'ten sunucunun saat dilimine dönüyordu (KG-18). (b) ile hatalı sipariş art arda 8 kez denendi, hiçbir satır kalmadı.
+- Bedeli: Her bağlantı alışında sunucuya bir komut daha gider.
+- Yazan: senacakmak6161
+
