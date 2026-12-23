@@ -180,3 +180,10 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: (a)'da müşteri adresinin mahallesini değiştirince eski siparişlerin cirosu da yeni mahalleye ve ilçeye kayar (denendi); İK-20'deki ilçe raporu ve M5 bozulur. (b), her siparişte adresten türetilebilen bir sütunu daha tekrarlar. Taşınan müşteri için doğal işlem yeni bir adres kaydı eklemektir.
 - Bedeli: Kural V5'e kadar korunmaz. Siparişte kullanılmış adreste yanlış girilen mahalle düzeltilemez, yeni adres eklenmelidir.
 - Yazan: C1H4N
+
+## KG-25 · 2026-12-23 · KG-06 ve KG-07 yorumlarının kesinleşmesi
+- Seçenekler: (a) yorumları ders sorumlusuna sorup cevabı beklemek, (b) ekip olarak kesinleştirmek
+- Seçilen: (b). KG-06 (gece yarısını geçen saatte tek kayıt, `kapanis < acilis` ise kapanış ertesi gündür) ve KG-07 (iç içe menüde iç menünün kendi satış fiyatı) olduğu gibi geçerlidir; iki kayıttaki "K1 geri bildiriminde sorulacak" notu bu kayıtla kapanır.
+- Gerekçe: İki yorum da kural metniyle uyumlu ve gerekçeleri yazılı. KG-07'deki yorum, bileşenleri en alta kadar açan yorumdan daha sıkıdır; KG-06, İK-18'deki "günde tek kayıt" kuralını korur. Cevap beklemek V5'teki İK-01 ve İK-03 yordamlarını geciktirirdi.
+- Bedeli: Savunmada farklı bir yorum istenirse değişiklik yeni bir V dosyasıyla yapılır ve testler yeniden çalıştırılır. 24 saat açık restoran gösterilemez (`acilis <> kapanis`); gerekirse 00:00–23:59:59 girilir. Senaryomuzda böyle bir restoran yoktur.
+- Yazan: senacakmak6161

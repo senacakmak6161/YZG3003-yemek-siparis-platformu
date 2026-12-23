@@ -79,3 +79,10 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Bir testte bilerek yanlış kısıt adı beklendiğinde, hata numarası doğru olsa da test KALDI oldu.
   - Testler MariaDB 10.11'de denendi; ekip MariaDB 12.3'te ve V3 yüklüyken yeniden çalıştıracak.
 - **Yazan:** senacakmak6161
+
+## YZ-07 · 2026-12-23
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** KG-25 kaydının metni; K3 ve K4 görevlerinin (#18–#28) GitHub'da açılması ve README'deki iş bölümünün güncellenmesi
+- **Örnek istem:** "Hocaya soru sormayacağız, biz düşünüp yapalım."
+- **Çıktının doğrulanması:** KG-06 ve KG-07 gerekçeleri ekipçe yeniden okundu; gece yarısı yorumu örnek saatlerle (18:00–02:00, 06:00–02:00, 10:00–22:00) denetlendi. İş bölümü ekip lideri tarafından onaylandı.
+- **Yazan:** senacakmak6161

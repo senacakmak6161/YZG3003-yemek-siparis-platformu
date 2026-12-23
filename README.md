@@ -6,9 +6,9 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 
 | GitHub kullanıcı adı | Sorumlu olduğu bileşenler |
 |---|---|
-| [senacakmak6161](https://github.com/senacakmak6161) | Ç1 İş kuralları ve izlenebilirlik, Ç2 ER/EER modeli, Ç9 kural testleri |
-| [hilalakca](https://github.com/hilalakca) | Ç6 Veri, temiz kurulum (`kur.sql`) |
-| [C1H4N](https://github.com/C1H4N) | Ç3 Dönüşüm, Ç5 DDL ve kısıtlar, FK eylemlerinin karar kayıtları |
+| [senacakmak6161](https://github.com/senacakmak6161) | Ç1 İş kuralları ve izlenebilirlik, Ç2 ER/EER modeli, Ç9 kural testleri, M4 uygulama katmanı, teslim koordinasyonu |
+| [hilalakca](https://github.com/hilalakca) | Ç6 Veri, temiz kurulum (`kur.sql`), Ç7 sorgu seti, M5 analitik ve raporlama |
+| [C1H4N](https://github.com/C1H4N) | Ç3 Dönüşüm, Ç4 Normalizasyon, Ç5 DDL ve kısıtlar, FK eylemlerinin karar kayıtları, Ç8 Görünüm ve programlanabilirlik |
 
 ## Proje bilgileri
 
@@ -76,11 +76,11 @@ Sorumlular GitHub issue atamalarına göre yazıldı; boş satırlar henüz atan
 |---|---|
 | Ç1 İş kuralları ve izlenebilirlik | senacakmak6161, C1H4N (K1 gözden geçirmesi) |
 | Ç2 ER/EER modeli | senacakmak6161, C1H4N (K1 gözden geçirmesi) |
-| Ç3–Ç4 Dönüşüm ve normalizasyon | C1H4N (Ç3) |
+| Ç3–Ç4 Dönüşüm ve normalizasyon | C1H4N |
 | Ç5 DDL ve kısıtlar | C1H4N |
 | Ç6 Veri | hilalakca |
-| Ç7 Sorgu seti | |
-| Ç8 Görünüm ve programlanabilirlik | |
+| Ç7 Sorgu seti | hilalakca |
+| Ç8 Görünüm ve programlanabilirlik | C1H4N |
 | Ç9 İşlem ve kural testleri | senacakmak6161 (kural testleri) |
-| M4 Uygulama katmanı | |
-| M5 Analitik ve raporlama | |
+| M4 Uygulama katmanı | senacakmak6161 |
+| M5 Analitik ve raporlama | hilalakca |

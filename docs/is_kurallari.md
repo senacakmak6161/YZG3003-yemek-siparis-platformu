@@ -59,8 +59,8 @@ Raporlama ihtiyaçları (M5) şunlardır: restoran, mahalle ve ilçe bazında ci
 | İK-27 | Bir menünün bileşenleri menüyle aynı restoranın ürünleri olmalıdır. | Bileşik FK'ler: `menu_icerik(restoran_id, menu_id, menu_tur) → urun` ve `menu_icerik(restoran_id, bilesen_id) → urun`; `restoran_id` ikisinde ortaktır (KG-17) |
 | İK-28 | Siparişte kullanılmış bir adresin mahallesi değiştirilemez; müşteri yeni bir adres ekler. | BEFORE UPDATE tetikleyici: adresin siparişi varsa `mahalle_id` değişikliği reddedilir (KG-24) |
 
-## 3. Taslak üzerine notlar (K1 geri bildiriminde sorulacak)
+## 3. Yorum gerektiren noktalar (ekip kararı, KG-25)
 
-- **İK-03 ve İK-18, gece yarısını geçen çalışma saatleri:** Örneğin 18:00–02:00. Yorumumuz: tek kayıt tutulur, `kapanis < acilis` ise kapanış ertesi güne aittir (KG-06). Bu yorumun uygun olup olmadığı sorulacak.
-- **İK-01, fiyat kuralı ve iç içe menüler:** Bir menü başka bir menüyü içerdiğinde iç menünün kendi (indirimli) satış fiyatını kullanıyoruz (KG-07). İç menü de aynı kurala uyduğu için bu denetim, bileşenleri en alt düzeye kadar açarak yapılan denetimden daha sıkıdır; açılmış denetimin kabul edeceği bazı menüleri reddeder. Bu yorumun uygun olup olmadığı sorulacak.
+- **İK-03 ve İK-18, gece yarısını geçen çalışma saatleri:** Örneğin 18:00–02:00. Yorumumuz: tek kayıt tutulur, `kapanis < acilis` ise kapanış ertesi güne aittir (KG-06). Yorum ekip tarafından kesinleştirildi (KG-25).
+- **İK-01, fiyat kuralı ve iç içe menüler:** Bir menü başka bir menüyü içerdiğinde iç menünün kendi (indirimli) satış fiyatını kullanıyoruz (KG-07). İç menü de aynı kurala uyduğu için bu denetim, bileşenleri en alt düzeye kadar açarak yapılan denetimden daha sıkıdır; açılmış denetimin kabul edeceği bazı menüleri reddeder. Yorum ekip tarafından kesinleştirildi (KG-25).
 - **MariaDB sınırları:** `EXCLUDE` kısıtı ve kısmi indeks yok. İK-24'teki koşullu benzersizlik üretilen sütun + `UNIQUE` ile sağlandı (KG-11). Ertelenebilir kısıt da yok; bu yüzden ER'deki tam katılımlar (siparişin en az bir kalemi, grubun en az bir seçeneği) ve İK-02'nin "en az" denetimi, kayıtları birlikte ekleyen yordamlarda yapılacak. Saat dilimli zaman tipi (`timestamptz`) karşılığı olarak `TIMESTAMP` kullanıldı (KG-18); FK eylemleri KG-20 ve KG-21'dedir.
