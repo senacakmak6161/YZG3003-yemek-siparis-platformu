@@ -86,3 +86,13 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
 - **Örnek istem:** "Hocaya soru sormayacağız, biz düşünüp yapalım."
 - **Çıktının doğrulanması:** KG-06 ve KG-07 gerekçeleri ekipçe yeniden okundu; gece yarısı yorumu örnek saatlerle (18:00–02:00, 06:00–02:00, 10:00–22:00) denetlendi. İş bölümü ekip lideri tarafından onaylandı.
 - **Yazan:** senacakmak6161
+
+## YZ-08 · 2026-12-23
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** `tests/islem_testi.sql`: "sipariş ver" işinin tek transaction olarak yürütülmesi, bir adım başarısız olunca geri alınması ve sonucun denetlenmesi (Ç9); README'deki çalıştırma komutu
+- **Örnek istem:** "Transaction gösterimini yapalım." (#22)
+- **Çıktının doğrulanması:**
+  - V1 ve V2 kurulu boş veritabanında 4 denetimin 4'ü geçti; dosya bittiğinde test verisi ve yardımcı yordam kalmadığı denetlendi; kural testleri 60/60 geçmeye devam etti.
+  - Yordamdaki ROLLBACK bilerek kaldırıldığında 1 sipariş ve 2 kalem yarım kaldı, test KALDI oldu ve dosya 1 koduyla bitti.
+- **Yazan:** senacakmak6161
+

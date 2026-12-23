@@ -46,6 +46,14 @@ mariadb -u root -p --table yemek_siparis < tests/kural_testleri.sql
 
 Her test, bir cümlenin döndürdüğü hata numarasını ve reddeden kısıtın adını izlenebilirlik tablosundakiyle karşılaştırır ve sonuç tablosu basılır. Testlerin verisi transaction içinde eklenip sonda geri alındığından veritabanında iz kalmaz. Kalan test varsa dosya SQLSTATE 45999 hatasıyla ve 1 koduyla biter.
 
+Çok adımlı işlem testi (Ç9) ayrı dosyadadır ve aynı şekilde çalıştırılır:
+
+```bash
+mariadb -u root -p --table yemek_siparis < tests/islem_testi.sql
+```
+
+"Sipariş ver" işi, bir sipariş ve üç kalemi tek transaction içinde ekler. Üçüncü kalem kuralı çiğneyince bütün işlem geri alınır ve hiçbir satırın kalmadığı denetlenir; geçerli kalemlerle aynı iş kalıcı olur. Dosya kendi verisini sonunda siler.
+
 ## Depo düzeni
 
 ```
