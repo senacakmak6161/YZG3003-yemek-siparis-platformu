@@ -23,6 +23,8 @@ graph ER {
   "RESTORAN" -- "RESTORAN.restoran_id";
   "RESTORAN.ad" [shape=ellipse, peripheries=1, style=solid, label="ad", fontsize=10];
   "RESTORAN" -- "RESTORAN.ad";
+  "RESTORAN.telefon" [shape=ellipse, peripheries=1, style=solid, label="telefon", fontsize=10];
+  "RESTORAN" -- "RESTORAN.telefon";
   "RESTORAN.asgari_sepet_tutari" [shape=ellipse, peripheries=1, style=solid, label="asgari_sepet_tutari", fontsize=10];
   "RESTORAN" -- "RESTORAN.asgari_sepet_tutari";
   "RESTORAN.calisma_saati" [shape=ellipse, peripheries=2, style=solid, label="calisma_saati", fontsize=10];

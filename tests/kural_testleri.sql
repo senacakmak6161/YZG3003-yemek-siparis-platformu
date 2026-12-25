@@ -109,8 +109,8 @@ INSERT INTO ilce (il_id, ad) VALUES (@il1, 'İlçe B (test)');              SET 
 INSERT INTO mahalle (ilce_id, ad) VALUES (@ic1, 'Mahalle A (test)');      SET @mh1 = LAST_INSERT_ID();
 
 -- İki restoran: r1 her gün açık ve mh1'e teslimat yapar; r2 "başka restoran" testleri içindir.
-INSERT INTO restoran (ad, asgari_sepet_tutari) VALUES ('Restoran 1 (test)', 0);  SET @r1 = LAST_INSERT_ID();
-INSERT INTO restoran (ad, asgari_sepet_tutari) VALUES ('Restoran 2 (test)', 0);  SET @r2 = LAST_INSERT_ID();
+INSERT INTO restoran (ad, telefon, asgari_sepet_tutari) VALUES ('Restoran 1 (test)', '02120000001', 0);  SET @r1 = LAST_INSERT_ID();
+INSERT INTO restoran (ad, telefon, asgari_sepet_tutari) VALUES ('Restoran 2 (test)', '02120000002', 0);  SET @r2 = LAST_INSERT_ID();
 INSERT INTO calisma_saati (restoran_id, gun, acilis, kapanis)
 SELECT @r1, g.gun, '00:00:00', '23:59:59'
   FROM (SELECT 1 AS gun UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4

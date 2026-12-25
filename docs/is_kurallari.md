@@ -4,7 +4,7 @@
 
 ## 1. Senaryonun anlatımı
 
-Platform, restoranları müşterilerle buluşturan çevrim içi bir yemek sipariş sistemidir. Her **restoran** kendi menüsünü yönetir, haftanın her günü için ayrı çalışma saatleri tanımlar ve hangi **mahallelere** teslimat yaptığını belirler. Restoranın her teslimat mahallesi için ayrı bir teslimat ücreti ve tahmini teslim süresi olabilir. Restoran, sipariş için bir asgari sepet tutarı da belirler.
+Platform, restoranları müşterilerle buluşturan çevrim içi bir yemek sipariş sistemidir. Her **restoran** kendi menüsünü yönetir, haftanın her günü için ayrı çalışma saatleri tanımlar ve hangi **mahallelere** teslimat yaptığını belirler. Restoranın her teslimat mahallesi için ayrı bir teslimat ücreti ve tahmini teslim süresi olabilir. Restoran, sipariş için bir asgari sepet tutarı da belirler. Müşterinin siparişi hakkında (gecikme, eksik ürün) restorana ulaşabilmesi için her restoranın bir iletişim telefonu kaydedilir (KG-28).
 
 Restoran her gün için tek bir açılış–kapanış aralığı tanımlar; teslimat bölgelerini ve ürünlerini daha sonra ekleyebilir. Kapanış saati açılış saatinden küçükse restoran gece yarısını geçerek ertesi gün o saate kadar açık sayılır. Örneğin pazartesi için girilen 18:00–02:00 aralığı, salı 01:30'da verilen siparişi de kapsar (KG-06).
 

@@ -205,3 +205,9 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Bedeli: Her bağlantı alışında sunucuya bir komut daha gider.
 - Yazan: senacakmak6161
 
+## KG-28 · 2026-12-25 · Restoranın iletişim telefonu
+- Seçenekler: (a) restoranın telefonunu tutmamak, (b) restoran tablosunda tek değerli `telefon` sütunu, (c) müşteri telefonundaki gibi çok değerli nitelik (`restoran_telefon` tablosu)
+- Seçilen: (b), `telefon VARCHAR(20) NOT NULL`. ER'de RESTORAN'a basit bir nitelik eklendi; K2 henüz teslim edilmediği için sütun yeni bir göç dosyası yerine `V1__sema.sql`'e eklendi.
+- Gerekçe: Sipariş geciktiğinde ya da eksik geldiğinde müşterinin restorana ulaşabilmesi gerekir; bu yüzden telefon zorunludur. Müşteriye tek bir iletişim numarası yeter; kuryenin telefonu da aynı biçimde tek sütundur. M4'teki sipariş geçmişi restoranın telefonunu gösterir.
+- Bedeli: Restoranın ikinci bir numarası tutulamaz; gerekirse (c)'ye geçilir. Restoran ekleyen her betik (V3 verisi, test fikstürleri) telefon da yazmalıdır. Numaranın biçimi denetlenmez.
+- Yazan: senacakmak6161

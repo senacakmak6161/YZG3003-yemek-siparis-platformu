@@ -149,14 +149,14 @@ def siparis_ver(musteri_id, adres_id, restoran_id, kalemler):
 def siparis_gecmisi(musteri_id):
     return sorgu(
         """SELECT s.siparis_id, DATE_FORMAT(s.siparis_zamani, '%d.%m.%Y %H:%i') AS zaman,
-                  r.ad AS restoran, d.ad AS durum,
+                  r.ad AS restoran, r.telefon AS restoran_tel, d.ad AS durum,
                   COUNT(k.kalem_no) AS kalem, s.toplam_tutar
              FROM siparis s
              JOIN restoran r        ON r.restoran_id = s.restoran_id
              JOIN siparis_durumu d  ON d.durum_kodu  = s.durum
              LEFT JOIN siparis_kalemi k ON k.siparis_id = s.siparis_id
             WHERE s.musteri_id = ?
-            GROUP BY s.siparis_id, s.siparis_zamani, r.ad, d.ad, s.toplam_tutar
+            GROUP BY s.siparis_id, s.siparis_zamani, r.ad, r.telefon, d.ad, s.toplam_tutar
             ORDER BY s.siparis_zamani DESC
             LIMIT 20""",
         (musteri_id,),

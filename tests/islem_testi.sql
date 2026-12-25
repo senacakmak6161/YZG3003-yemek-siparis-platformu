@@ -95,7 +95,7 @@ DELIMITER ;
 INSERT INTO il (ad) VALUES ('İl (işlem testi)');                                SET @iil = LAST_INSERT_ID();
 INSERT INTO ilce (il_id, ad) VALUES (@iil, 'İlçe (işlem testi)');               SET @iic = LAST_INSERT_ID();
 INSERT INTO mahalle (ilce_id, ad) VALUES (@iic, 'Mahalle (işlem testi)');       SET @imh = LAST_INSERT_ID();
-INSERT INTO restoran (ad, asgari_sepet_tutari) VALUES ('Restoran (işlem testi)', 0);  SET @ir = LAST_INSERT_ID();
+INSERT INTO restoran (ad, telefon, asgari_sepet_tutari) VALUES ('Restoran (işlem testi)', '02120000003', 0);  SET @ir = LAST_INSERT_ID();
 INSERT INTO calisma_saati (restoran_id, gun, acilis, kapanis)
 SELECT @ir, g.gun, '00:00:00', '23:59:59'
   FROM (SELECT 1 AS gun UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4

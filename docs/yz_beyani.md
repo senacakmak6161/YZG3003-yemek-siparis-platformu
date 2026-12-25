@@ -107,3 +107,13 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Deneme verisi depoya eklenmedi; uygulama V3 geldiğinde onunla yeniden denenecek.
 - **Yazan:** senacakmak6161
 
+## YZ-10 · 2026-12-25
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** Restorana telefon eklenmesi: `V1__sema.sql`'deki sütun, ER diyagramı (`.dot` ve PDF), ilişkisel şema, iş kuralları metni, test fikstürleri, M4 sipariş geçmişi ve KG-28 metni
+- **Örnek istem:** "Başka şeyleri etkilemiyorsa telefonu ekleyelim, çünkü siparişimiz gelmedi, gecikti vesaire, restorana ulaşmamız gerekiyor."
+- **Çıktının doğrulanması:**
+  - Zorunlu mu, isteğe bağlı mı ve sütunun hangi dosyaya ekleneceği ekipçe seçildi (zorunlu, V1).
+  - V1 ve V2 temiz bir veritabanına kuruldu; kural testleri ve işlem testi yeniden çalıştırıldı.
+  - Telefonsuz restoran eklenemediği denendi.
+  - ER PDF'inde yalnızca yeni niteliğin eklendiği, öbür çizimin değişmediği görsel olarak denetlendi.
+- **Yazan:** senacakmak6161

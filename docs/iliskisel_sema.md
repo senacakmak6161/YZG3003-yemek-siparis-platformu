@@ -25,7 +25,7 @@ Her güçlü varlık bir tablo olur; basit nitelikler sütuna dönüşür, anaht
 | IL | `il`(<u>il_id</u>, ad) |
 | ILCE | `ilce`(<u>ilce_id</u>, ad) |
 | MAHALLE | `mahalle`(<u>mahalle_id</u>, ad) |
-| RESTORAN | `restoran`(<u>restoran_id</u>, ad, asgari_sepet_tutari) |
+| RESTORAN | `restoran`(<u>restoran_id</u>, ad, telefon, asgari_sepet_tutari) |
 | URUN | `urun`(<u>urun_id</u>, ad, aciklama, fiyat) |
 | SECENEK_GRUBU | `secenek_grubu`(<u>grup_id</u>, ad, en_az, en_cok) |
 | SECENEK | `secenek`(<u>secenek_id</u>, ad, ek_fiyat) |
@@ -133,7 +133,7 @@ Eğik yazılan sütunlar yalnız bir kısıt için vardır (4., 5. ve 8. bölüm
 | `il` | <u>il_id</u>, ad | ad |
 | `ilce` | <u>ilce_id</u>, il_id, ad | (il_id, ad) |
 | `mahalle` | <u>mahalle_id</u>, ilce_id, ad | (ilce_id, ad) |
-| `restoran` | <u>restoran_id</u>, ad, asgari_sepet_tutari | |
+| `restoran` | <u>restoran_id</u>, ad, telefon, asgari_sepet_tutari | |
 | `calisma_saati` | <u>restoran_id, gun</u>, acilis, kapanis | |
 | `teslimat_bolgesi` | <u>restoran_id, mahalle_id</u>, teslimat_ucreti, tahmini_sure_dk | |
 | `urun` | <u>urun_id</u>, restoran_id, ad, aciklama, fiyat, tur, porsiyon_gram, kisi_sayisi | (restoran_id, ad) |

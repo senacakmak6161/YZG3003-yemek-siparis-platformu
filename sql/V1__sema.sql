@@ -37,6 +37,7 @@ CREATE TABLE mahalle (
 CREATE TABLE restoran (
   restoran_id         INT NOT NULL AUTO_INCREMENT,
   ad                  VARCHAR(100) NOT NULL,
+  telefon             VARCHAR(20) NOT NULL,                -- müşterinin restorana ulaşması için (KG-28)
   asgari_sepet_tutari DECIMAL(10,2) NOT NULL DEFAULT 0,
   CONSTRAINT pk_restoran PRIMARY KEY (restoran_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
