@@ -30,7 +30,7 @@ CREATE TEMPORARY TABLE test_sonuc (
   beklenen  INT          NOT NULL,
   gelen     INT          NOT NULL,
   sonuc     VARCHAR(6)   NOT NULL,
-  ileti     VARCHAR(400) NULL
+  ileti     VARCHAR(600) NULL
 ) ENGINE=MEMORY DEFAULT CHARSET=utf8mb4;
 
 DROP PROCEDURE IF EXISTS t_hata;
@@ -50,7 +50,7 @@ CREATE PROCEDURE t_hata(IN p_test VARCHAR(10), IN p_aciklama VARCHAR(120),
                         IN p_sql TEXT, IN p_beklenen INT, IN p_nesne VARCHAR(64))
 BEGIN
   DECLARE v_errno INT DEFAULT 0;
-  DECLARE v_ileti VARCHAR(250) DEFAULT NULL;
+  DECLARE v_ileti VARCHAR(512) DEFAULT NULL;   -- MariaDB iletileri en çok 512 karakter
   DECLARE v_gecti BOOLEAN;
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
     GET DIAGNOSTICS CONDITION 1 v_errno = MYSQL_ERRNO, v_ileti = MESSAGE_TEXT;
