@@ -117,3 +117,16 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Telefonsuz restoran eklenemediği denendi.
   - ER PDF'inde yalnızca yeni niteliğin eklendiği, öbür çizimin değişmediği görsel olarak denetlendi.
 - **Yazan:** senacakmak6161
+
+## YZ-11 · 2026-12-25
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** V3 veri üretim betiği (`sql/uretim/v3_uret.py`), `kur.sql`, veri denetimi (`tests/veri_denetimi.sql`) ve KG-29 metni
+- **Örnek istem:** "Hilal'in görevlerini ben yapacağım; V3 verisini ve kur.sql'i hazırlayalım."
+- **Çıktının doğrulanması:**
+  - Boş bir veritabanında `kur.sql` hatasız kuruldu; bir göç dosyası bilerek bozulunca kurulum ilk hatada durdu ve veri yarım kalmadı.
+  - Kural testleri (60/60) ve işlem testi (4/4) veri yüklüyken yeniden çalıştırıldı.
+  - Veri denetimi 19 denetimin hepsinde 0 ihlal verdi. Veri bilerek bozulunca (toplam tutar, kapalı saat, durum geçmişi, 7 gün) ilgili satırlar İHLAL oldu.
+  - Betik iki kez çalıştırılıp aynı dosyanın üretildiği denetlendi.
+  - Uç durumlar (4 düzeyli menü, siparişi olmayan müşteri ve restoran, yılbaşı ve gece yarısı siparişleri) sorgularla tek tek görüldü.
+  - M4 uygulaması bu veriyle denendi.
+- **Yazan:** senacakmak6161

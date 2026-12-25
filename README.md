@@ -6,8 +6,8 @@ YZG3003 Veritabanı Yönetim Sistemleri, Güz 2026–2027 dönem projesi.
 
 | GitHub kullanıcı adı | Sorumlu olduğu bileşenler |
 |---|---|
-| [senacakmak6161](https://github.com/senacakmak6161) | Ç1 İş kuralları ve izlenebilirlik, Ç2 ER/EER modeli, Ç9 kural testleri, M4 uygulama katmanı, teslim koordinasyonu |
-| [hilalakca](https://github.com/hilalakca) | Ç6 Veri, temiz kurulum (`kur.sql`), Ç7 sorgu seti, M5 analitik ve raporlama |
+| [senacakmak6161](https://github.com/senacakmak6161) | Ç1 İş kuralları ve izlenebilirlik, Ç2 ER/EER modeli, Ç6 Veri ve temiz kurulum (`kur.sql`; KG-29 ile devralındı), Ç9 kural testleri, M4 uygulama katmanı, teslim koordinasyonu |
+| [hilalakca](https://github.com/hilalakca) | Ç7 sorgu seti, M5 analitik ve raporlama |
 | [C1H4N](https://github.com/C1H4N) | Ç3 Dönüşüm, Ç4 Normalizasyon, Ç5 DDL ve kısıtlar, FK eylemlerinin karar kayıtları, Ç8 Görünüm ve programlanabilirlik |
 
 ## Proje bilgileri
@@ -36,6 +36,20 @@ mariadb -u root -p --abort-source-on-error -e "source kur.sql" yemek_siparis
 
 `--abort-source-on-error` zorunludur: `kur.sql` göç dosyalarını `source` ile çağırır ve MariaDB istemcisi bu seçenek olmadan çağrılan dosyadaki hatadan sonra devam eder, sonunda da 0 (başarılı) koduyla çıkar. Seçenekle ilk hatada durur ve 1 koduyla çıkar.
 
+### Örnek veri ve denetimi
+
+`sql/V3__veri.sql` elle yazılmaz; `sql/uretim/v3_uret.py` betiği sabit tohumla üretir (yalnız Python'un standart kitaplığı, her çalıştırmada aynı dosya):
+
+```bash
+python sql/uretim/v3_uret.py
+```
+
+Veri sentetiktir: kişi adları listelerden rastgele eşlenir, telefonlar atanmamış 0500 / 0200 önekleriyle, e-postalar ayrılmış `.test` alan adıyla üretilir. Satır sayıları ve uç durumlar dosyanın başındaki açıklamadadır. Veri, K3'te tetikleyici ve yordamlarla sağlanacak kurallara da uyar; çünkü V5 veriden sonra kurulur ve var olan satırları denetlemez. Bunu kurulumdan sonra şu dosya sorgularla denetler; her kural için ihlal sayısı 0 olmalıdır, değilse dosya SQLSTATE 45999 ile biter:
+
+```bash
+mariadb -u root -p --table yemek_siparis < tests/veri_denetimi.sql
+```
+
 ### Kural testleri
 
 Kurulumdan sonra aynı veritabanında çalıştırılır (PowerShell'de: `-e "source tests/kural_testleri.sql"`):
@@ -60,8 +74,9 @@ mariadb -u root -p --table yemek_siparis < tests/islem_testi.sql
 ├── README.md
 ├── kur.sql            göç dosyalarını sırayla çağırır
 ├── sql/               V1__sema.sql, V2__kisitlar.sql, V3__veri.sql, V4__gorunumler.sql, V5__fonksiyon_tetikleyici.sql, V6__…
+│   └── uretim/        v3_uret.py (V3'ü üreten betik)
 ├── sorgular/          Q01_….sql … Q15_….sql
-├── tests/             kural_testleri.sql
+├── tests/             kural_testleri.sql, islem_testi.sql, veri_denetimi.sql
 ├── modul/             modül betikleri, ölçümler, uygulama kodu
 └── docs/              rapor.pdf, er_diyagrami.pdf, is_kurallari.md, iliskisel_sema.md, kural_izlenebilirlik.md, karar_gunlugu.md, yz_beyani.md
 ```
@@ -86,7 +101,7 @@ Sorumlular GitHub issue atamalarına göre yazıldı; boş satırlar henüz atan
 | Ç2 ER/EER modeli | senacakmak6161, C1H4N (K1 gözden geçirmesi) |
 | Ç3–Ç4 Dönüşüm ve normalizasyon | C1H4N |
 | Ç5 DDL ve kısıtlar | C1H4N |
-| Ç6 Veri | hilalakca |
+| Ç6 Veri ve temiz kurulum | senacakmak6161 (hilalakca'dan devralındı, KG-29) |
 | Ç7 Sorgu seti | hilalakca |
 | Ç8 Görünüm ve programlanabilirlik | C1H4N |
 | Ç9 İşlem ve kural testleri | senacakmak6161 (kural testleri) |

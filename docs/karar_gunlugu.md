@@ -211,3 +211,11 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: Sipariş geciktiğinde ya da eksik geldiğinde müşterinin restorana ulaşabilmesi gerekir; bu yüzden telefon zorunludur. Müşteriye tek bir iletişim numarası yeter; kuryenin telefonu da aynı biçimde tek sütundur. M4'teki sipariş geçmişi restoranın telefonunu gösterir.
 - Bedeli: Restoranın ikinci bir numarası tutulamaz; gerekirse (c)'ye geçilir. Restoran ekleyen her betik (V3 verisi, test fikstürleri) telefon da yazmalıdır. Numaranın biçimi denetlenmez.
 - Yazan: senacakmak6161
+
+## KG-29 · 2026-12-25 · Ç6 Veri ve temiz kurulumun devri
+- Seçenekler: (a) #13 (V3 verisi) ve #14 (`kur.sql`) hilalakca'da kalır, K2 gecikir; (b) senacakmak6161 iki görevi devralır, hilalakca'nın Ç7 ve M5 görevleri onda kalır
+- Seçilen: (b). Ekip içi karar: hilalakca K2 tarihine yetişemeyeceği için. Ç6 artık senacakmak6161'in bileşenidir; README'deki ekip ve katkı tabloları buna göre güncellendi, commit'ler devralanın kendi hesabındandır.
+- Veri tasarımı: Veri, sabit tohumlu bir Python betiğiyle (`sql/uretim/v3_uret.py`) üretilir, elle yazılmaz. V5'teki tetikleyiciler veriden sonra kurulduğu ve var olan satırları denetlemediği için betik K3 kurallarını da kendisi uygular: menü fiyatı (İK-01), seçim sayıları (İK-02), çalışma saati, bölge ve asgari sepet (İK-03), seçeneğin ürüne bağlı gruptan olması (İK-11), saklanan toplam (İK-16), durum geçmişi (İK-19), teslimat ücreti (İK-23). Uyum `tests/veri_denetimi.sql` ile sorgulanır. Sipariş numaraları sipariş zamanıyla artar.
+- Gerekçe: K2 temiz kurulum kapısı (#14) ve veri (#13) teslim edilmezse ekip puanı düşer. Betikle üretilen veri tekrar üretilebilir ve kural değişirse yeniden üretilebilir; elle yazılmış 1.500 sipariş tutarlı tutulamaz.
+- Bedeli: Verinin "şimdi"si sabittir (25.12.2026 12:00); bu andan sonra kurulan veritabanında "süren" siparişler eski görünür. Bazı ürünlere 01.10.2026'da zam yapılmış sayılır, öncesindeki kalemler eski fiyatı taşır (İK-04'ün gösterimi); M5 raporlarında ürünün bugünkü fiyatı değil, kalemdeki fiyat kullanılmalıdır.
+- Yazan: senacakmak6161
