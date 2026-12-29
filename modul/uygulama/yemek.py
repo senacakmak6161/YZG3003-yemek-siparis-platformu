@@ -138,9 +138,19 @@ def kd_urun_ekle():
     ad = sor("Ürün adı")
     fiyat = sor_tutar("Fiyat (TL)")
     tur = sor("Tür (tekil / menu)")
-    porsiyon = sor_sayi("Porsiyon gramajı (tekil ürün için; yoksa boş)", bos_olabilir=True)
-    kisi = sor_sayi("Kişi sayısı (menü için; yoksa boş)", bos_olabilir=True)
-    urun_id = i.urun_ekle(restoran_id, ad, fiyat, tur, porsiyon, kisi)
+    porsiyon = kisi = None
+    bilesenler = []
+    if tur == "menu":
+        kisi = sor_sayi("Kişi sayısı")
+        print("  Menünün bileşenleri (bitirmek için ürün numarasını boş bırakın):")
+        while True:
+            b_id = sor_sayi(f"  {len(bilesenler) + 1}. bileşenin ürün numarası", bos_olabilir=True)
+            if b_id is None:
+                break
+            bilesenler.append((b_id, sor_sayi("     Miktar")))
+    else:
+        porsiyon = sor_sayi("Porsiyon gramajı")
+    urun_id = i.urun_ekle(restoran_id, ad, fiyat, tur, porsiyon, kisi, bilesenler)
     print(f"  ✔ Ürün eklendi. Ürün numarası: {urun_id}")
 
 

@@ -5,6 +5,7 @@ Değiştiren: 3 sipariş ver (çok adımlı, tek transaction) · 5 sipariş duru
             6 değerlendirme yap · 7 restorana ürün ekle
 """
 
+import json
 from hatalar import UygulamaHatasi
 from vt import islem, sorgu
 
@@ -141,6 +142,10 @@ def siparis_ver(musteri_id, adres_id, restoran_id, kalemler):
                 )
                 if cur.rowcount != 1:
                     raise UygulamaHatasi(f"{kalem_no}. kalemdeki seçenek bulunamadı.")
+
+        # Son adım: bütün satırlar eklendikten sonra denetlenebilen kurallar (çalışma saati ve asgari sepet İK-03,
+        # zorunlu seçim İK-02, en az bir kalem İK-26). Reddederse islem() bütün siparişi geri alır (KG-31).
+        cur.execute("CALL sp_siparis_onayla(?)", (siparis_id,))
     return siparis_id
 
 
@@ -200,8 +205,23 @@ def degerlendir(musteri_id, siparis_id, puan, yorum):
 
 # ---------------------------------------------------------------- 7. restorana ürün ekle
 
-def urun_ekle(restoran_id, ad, fiyat, tur, porsiyon_gram=None, kisi_sayisi=None):
+def urun_ekle(restoran_id, ad, fiyat, tur, porsiyon_gram=None, kisi_sayisi=None, bilesenler=None):
+    """Tekil ürünü doğrudan ekler. Menü, bileşenleriyle birlikte sp_menu_ekle yordamıyla eklenir: menü fiyatının
+    bileşen toplamını aşmaması (İK-01) ancak bütün bileşenler eklendikten sonra denetlenebilir (KG-30).
+
+    bilesenler: menü için [(urun_id, miktar), ...]
+    """
     with islem() as cur:
+        if tur == "menu":
+            if not bilesenler:
+                raise UygulamaHatasi("Menü en az bir bileşen içermeli (İK-01).")
+            cur.execute(
+                "CALL sp_menu_ekle(?, ?, NULL, ?, ?, ?, @menu_id)",
+                (restoran_id, ad, fiyat, kisi_sayisi,
+                 json.dumps([{"urun_id": u, "miktar": m} for u, m in bilesenler])),
+            )
+            cur.execute("SELECT @menu_id")
+            return cur.fetchone()[0]
         cur.execute(
             """INSERT INTO urun (restoran_id, ad, fiyat, tur, porsiyon_gram, kisi_sayisi)
                VALUES (?, ?, ?, ?, ?, ?)""",

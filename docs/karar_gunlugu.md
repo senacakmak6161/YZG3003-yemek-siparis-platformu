@@ -263,3 +263,10 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: EER'deki TEKIL_URUN alt sınıfı tek tabloya eşlendiği için (KG-16) tabloda görünmüyor; görünüm onu geri verir. CHECK OPTION'ın işlevi açıktır: görünümden menü eklenemez, tekil ürün menüye çevrilemez (1369). (a)'da siparişi teslim etmek satırı görünümden çıkarırdı ve CHECK OPTION olağan bir işlemi engellerdi.
 - Bedeli: `tur` sütunu görünümde kalmalı ve eklemede `'tekil'` yazılmalıdır.
 - Yazan: C1H4N
+
+## KG-36 · 2026-12-29 · M4'ün V5 yordamlarını kullanması
+- Seçenekler: (a) M4 satırları tablolara doğrudan yazmaya devam eder, (b) M4, KG-30 ve KG-31'deki yordamları kullanır: sipariş verirken COMMIT'ten önce `sp_siparis_onayla`, menü eklerken `sp_menu_ekle`
+- Seçilen: (b). Tekil ürün doğrudan eklenir; menü ancak bileşenleriyle birlikte eklenebilir, uygulama bileşenleri sorar.
+- Gerekçe: KG-30 ve KG-31'in "bedeli", yordamı çağırmayan istemcinin bazı kuralları atlayabilmesidir: kapalı saatte ya da zorunlu seçimi eksik sipariş, bileşensiz ya da bileşenlerinden pahalı menü. Platformun kendi uygulaması bu açığı kullanmamalıdır. İki çağrı da M4'ün tek transaction'ı içinde yapılır: yordam ya SAVEPOINT kullanır ya da hiçbir satırı değiştirmez; reddederse `islem()` bütün işlemi geri alır.
+- Bedeli: M4 artık V5 olmadan çalışmaz; deneme kurulumu da `kur.sql` ile yapılmalıdır. Önceki deneme verisi (yalnız V1–V2) kullanılmaz.
+- Yazan: senacakmak6161

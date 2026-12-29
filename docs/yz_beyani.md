@@ -159,3 +159,10 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - İlk çalıştırmada iki test kendi hatamız yüzünden kaldı ve düzeltildi. Biri, yordamın geri almasında MariaDB'nin eklediği 1196 uyarısının asıl hatanın önüne geçmesiydi; düzenek uyarıyı atlayacak şekilde değiştirildi. Öbürü, sınırı aşmayan bir T-09h senaryosuydu; senaryo yeniden kuruldu.
   - İzlenebilirlik tablosundaki kimliklerin test dosyasındaki 106 kimlikle birebir eşleştiği denetlendi.
 - **Yazan:** senacakmak6161
+
+## YZ-14 · 2026-12-29
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** M4'ün V5'e uyarlanması (sipariş onayı, menünün yordamla eklenmesi), M4 ara notu (`docs/m4_ara_not.md`) ve KG-36 metni
+- **Örnek istem:** "K3 için M4'ü V5 ile dene ve ara notu yaz."
+- **Çıktının doğrulanması:** Uygulama V1–V5 ve V3 verisiyle çalıştırıldı. Ara nottaki "Denendi" bölümündeki her senaryo için sonuç ve satır sayıları önce ve sonra karşılaştırıldı. Reddedilen hiçbir işlem iz bırakmadı.
+- **Yazan:** senacakmak6161

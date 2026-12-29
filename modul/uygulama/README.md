@@ -10,7 +10,7 @@ Python 3.9 ya da üstü gerekir. Depo kök dizininden:
 pip install -r modul/uygulama/requirements.txt
 ```
 
-Veritabanı önce `kur.sql` ile kurulmuş olmalıdır (ana README'deki "Kurulum" bölümü).
+Veritabanı önce `kur.sql` ile kurulmuş olmalıdır (ana README'deki "Kurulum" bölümü). Uygulama V5'teki yordamları kullandığı için V1–V5'in hepsi gerekir (KG-36).
 
 ## Çalıştırma
 
@@ -34,11 +34,11 @@ Bağlantı bilgileri ortam değişkenlerinden okunur. Parola depoya yazılmaz; `
 |---|---|---|---|
 | 1 | Mahallemdeki restoranları listele (şu an açık mı?) | Hayır | İK-03, gece yarısını geçen saat (KG-06) |
 | 2 | Restoranın menüsünü göster (menü içerikleri, seçenek grupları) | Hayır | İK-01, İK-21 |
-| 3 | **Sipariş ver**: sipariş, kalemler ve seçenekler **tek transaction**'da | Evet | İK-04, İK-08, İK-10, İK-17, İK-23 |
+| 3 | **Sipariş ver**: sipariş, kalemler ve seçenekler **tek transaction**'da, son adımda `sp_siparis_onayla` | Evet | İK-02, İK-03, İK-04, İK-08, İK-10, İK-11, İK-16, İK-17, İK-23, İK-26 |
 | 4 | Sipariş geçmişim (restoranın telefonuyla) | Hayır | KG-28 |
 | 5 | Sipariş durumunu ilerlet (restoran / kurye) | Evet | İK-12, İK-13, İK-19, İK-22 |
 | 6 | Siparişimi değerlendir | Evet | İK-05, İK-15 |
-| 7 | Restorana ürün ekle | Evet | İK-06, İK-08, İK-25 |
+| 7 | Restorana ürün ekle; menü bileşenleriyle birlikte `sp_menu_ekle` ile | Evet | İK-01, İK-06, İK-08, İK-25 |
 
 ## Tasarım
 
