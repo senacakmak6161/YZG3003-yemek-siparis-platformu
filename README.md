@@ -78,7 +78,7 @@ mariadb -u root -p --table yemek_siparis < tests/islem_testi.sql
 ├── sorgular/          Q01_….sql … Q15_….sql
 ├── tests/             kural_testleri.sql, islem_testi.sql, veri_denetimi.sql
 ├── modul/             modül betikleri, ölçümler, uygulama kodu
-└── docs/              rapor.pdf, er_diyagrami.pdf, is_kurallari.md, iliskisel_sema.md, kural_izlenebilirlik.md, karar_gunlugu.md, yz_beyani.md
+└── docs/              rapor.pdf, er_diyagrami.pdf, is_kurallari.md, iliskisel_sema.md, normalizasyon.md, kural_izlenebilirlik.md, karar_gunlugu.md, yz_beyani.md
 ```
 
 ## Teslim takvimi

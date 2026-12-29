@@ -130,3 +130,21 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Uç durumlar (4 düzeyli menü, siparişi olmayan müşteri ve restoran, yılbaşı ve gece yarısı siparişleri) sorgularla tek tek görüldü.
   - M4 uygulaması bu veriyle denendi.
 - **Yazan:** senacakmak6161
+
+## YZ-12 · 2026-12-29
+- **Araç ve sürümü:** Claude Code (Anthropic), Claude Opus 5.6
+- **Ne için kullanıldı:**
+  - `sql/V4__gorunumler.sql`: üç görünüm, özet tablo ve yenileme yordamı (Ç8, #18)
+  - `sql/V5__fonksiyon_tetikleyici.sql`: K3 kurallarının fonksiyon, tetikleyici ve yordamları (Ç8, #19)
+  - `docs/normalizasyon.md` (Ç4, #20)
+  - KG-30 – KG-35 kayıtlarının metni; iş kuralları, izlenebilirlik tablosu ve ilişkisel şema belgesinin eşitlenmesi; `kur.sql`'e V4 ve V5'in eklenmesi
+- **Örnek istem:** "Güncel sürümü çekip V5'ten başla."
+- **Çıktının doğrulanması:**
+  - `kur.sql` (V1–V5) MariaDB 12.3.4'te boş veritabanına hatasız kuruldu.
+  - V5'ten sonra kural testleri 60/60, işlem testi 4/4 ve veri denetimi 19/19 geçti; değiştirilmeleri gerekmedi.
+  - K3 kuralları için 93 geçici deneme (olumlu, olumsuz ve sınır değerler) beklenen sonucu verdi. Bu betik depoda değildir, `tests/kural_testleri.sql`'in yerine geçmez.
+  - Ayrı bir Claude oturumu V4, V5 ve normalizasyon bölümünü bağımsız denetledi; bulduğu açıklar (teslim zamanı ileri alınarak 7 gün kuralının, adres değiştirilip geri alınarak teslimat ücretinin aşılması; yordamların kilitlenme hatasını gizlemesi; geçersiz JSON sayılarının sessizce değişmesi) ve yanlış iddialar düzeltildi.
+  - İlk sürümdeki çok olaylı tetikleyicilerin sunucuyu çökerttiği denemelerde görüldü ve düzeltildi (KG-33).
+  - Özet tablonun toplamı kaynak siparişlerle karşılaştırıldı (1383 sipariş, 776.335,00 TL); başka saat diliminde yenilenince de aynı kaldı.
+  - Fiş ayrıştırmasının BCNF, kayıpsızlık ve bağımlılık koruma iddiaları kapanış ve chase algoritmalarıyla, tablo FB'leri örnek veriyle denetlendi.
+- **Yazan:** C1H4N
