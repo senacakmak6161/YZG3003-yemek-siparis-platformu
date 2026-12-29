@@ -219,3 +219,47 @@ Her kayıt, kararın verildiği gün yazılır ve sonradan düzenlenmez. Bir kar
 - Gerekçe: K2 temiz kurulum kapısı (#14) ve veri (#13) teslim edilmezse ekip puanı düşer. Betikle üretilen veri tekrar üretilebilir ve kural değişirse yeniden üretilebilir; elle yazılmış 1.500 sipariş tutarlı tutulamaz.
 - Bedeli: Verinin "şimdi"si sabittir (25.12.2026 12:00); bu andan sonra kurulan veritabanında "süren" siparişler eski görünür. Bazı ürünlere 01.10.2026'da zam yapılmış sayılır, öncesindeki kalemler eski fiyatı taşır (İK-04'ün gösterimi); M5 raporlarında ürünün bugünkü fiyatı değil, kalemdeki fiyat kullanılmalıdır.
 - Yazan: senacakmak6161
+
+## KG-30 · 2026-12-29 · Tetikleyici ve yordamların görev paylaşımı
+- Seçenekler: (a) bütün K3 kurallarını yordamlara koyup tablolara doğrudan yazmayı yasaklamak, (b) tek satırda denetlenebilen kuralları tetikleyiciye, birden çok satırın birlikte eklenmesini gerektirenleri yordama koymak
+- Seçilen: (b). Yordamlar: `sp_menu_ekle` (İK-01), `sp_secenek_grubu_ekle` (İK-09), `sp_siparis_onayla` (İK-02 en az, İK-03, İK-26). Geri kalanlar tetikleyicidir.
+- Gerekçe: Tetikleyici, veri hangi yoldan gelirse gelsin çalışır. "Menü fiyatı ≤ bileşen toplamı" gibi kurallar ise satırlar tek tek eklenirken geçici olarak çiğnenir; ancak hepsi eklendikten sonra denetlenebilir (KG-12). Tetikleyici, satır bir CHECK, FK ya da UNIQUE kısıtını da çiğniyorsa denetimi atlar; böylece her ihlal kendi hata kodunu verir ve K2 testleri değişmeden geçer. Yordamlar açık transaction yoksa kendi transaction'larını açar, varsa SAVEPOINT kullanır; çağıranın işini COMMIT ya da ROLLBACK etmez.
+- Bedeli: Bir menünün fiyatıyla bileşenlerinin fiyatı tek UPDATE ile değiştirilemez, çünkü MariaDB tetikleyicileri satır satır çalışır: zamda önce bileşenler sonra menüler, indirimde önce menüler sonra bileşenler güncellenir. Satırları doğrudan INSERT ile ekleyen istemci, yordamların "eklerken" denetimini atlar: bileşen toplamından pahalı bir menü ya da seçeneksiz bir grup oluşturabilir (İK-01, İK-09). `siparis_kalemi` tablosuna ekleyen ya da silen bir cümle aynı anda `siparis` tablosunu okuyamaz (1442), çünkü toplam tetikleyicisi onu günceller.
+- Eşzamanlılık: MariaDB'nin varsayılan düzeyi olan REPEATABLE READ'de denendi: biri menü fiyatını artırırken öbürü bileşen fiyatını düşürünce ikinci işlem bekledi ve 45001 aldı. 1213 ya da 1020 hatası gelirse işlem baştan denenmelidir. READ COMMITTED'da aynı deneme kuralı çiğnedi; bu düzey kullanılmamalıdır.
+- Yazan: C1H4N
+
+## KG-31 · 2026-12-29 · Sipariş onayının denetim yordamı olması
+- Seçenekler: (a) siparişi, kalemleri ve seçimleri JSON olarak alıp hepsini ekleyen yordam, (b) satırları çağıranın eklemesi, sonda `sp_siparis_onayla(siparis_id)` çağırması
+- Seçilen: (b). Yordam hiçbir satırı değiştirmez; kural çiğnenmişse hata verir, çağıran ROLLBACK yapar.
+- Gerekçe: M4 siparişi zaten tek transaction'da, parametreli sorgularla ekliyor; ona yalnız COMMIT'ten önce bir CALL eklenir. Eklenen her satır tetikleyicilerden geçtiği için hangi kalemin neden reddedildiği hatadan anlaşılır. Çalışma saati Türkiye saatine çevrilerek denetlenir, oturumun saat dilimine bağlı değildir (KG-18).
+- Bedeli: Onayı çağırmayı unutan istemciyi veritabanı durduramaz: kalemsiz, zorunlu seçimi eksik ya da kapalı saatte verilmiş sipariş kalıcı olabilir. `siparis_zamani` istemciden gelebilir, çalışma saati bu değere göre denetlenir. Onaydan sonra kalem ya da seçim silinirse asgari sepet ve en az seçim kuralları için onay yeniden çağrılmalıdır.
+- Yazan: C1H4N
+
+## KG-32 · 2026-12-29 · Sipariş anı değerlerinin veritabanında belirlenmesi
+- Seçenekler: (a) istemcinin gönderdiği fiyat, ücret, toplam ve değerlendirme zamanını denetleyip yanlışsa reddetmek, (b) gönderilen değeri yok sayıp doğrusunu tetikleyicide yazmak
+- Seçilen: Eklemede (b): `birim_fiyat`, `ek_fiyat_anlik`, `teslimat_ucreti`, `toplam_tutar` ve `degerlendirme.zaman`. Sonradan değiştirme denemesinde ret: 45004 (fiyatlar, kalemin ürünü ve siparişi, yapılmış seçim), 45023 (teslimat ücreti; hazırlanmaya başlayan siparişin adresi ve restoranı), 45019 (sipariş ve teslim zamanı, durum geçmişi), 45005 (değerlendirmenin siparişi ve zamanı). `toplam_tutar` güncellemede de her zaman yeniden hesaplanır.
+- Gerekçe: İK-04 ve İK-23 "o anki değer saklanır" diyor; o anki değeri veritabanı zaten biliyor. Değerlendirme zamanı istemciden alınsaydı eski bir zaman gönderilerek 7 gün kuralı (İK-05) aşılabilirdi; teslim zamanının sonradan ileri alınması da aynı sonucu verirdi. Teslim edilmiş siparişin adresi değiştirilip geri alınabilseydi eski sipariş güncel teslimat ücretini alırdı (İK-23). Toplamın tek formülü `fn_ara_toplam` fonksiyonundadır; fiş, asgari sepet denetimi ve saklanan toplam aynı sonucu verir.
+- Bedeli: V5 kurulduktan sonra geçmiş tarihli veri olduğu gibi yüklenemez: fiyatlar güncel fiyattan, değerlendirme zamanı şimdiden alınır. V3 bu yüzden V5'ten önce çalışır. Yanlış seçilen ürün ya da seçenek güncellenmez, silinip yeniden eklenir.
+- Yazan: C1H4N
+
+## KG-33 · 2026-12-29 · Her olay için ayrı tetikleyici
+- Seçenekler: (a) MariaDB 12'deki çok olaylı tetikleyici (`BEFORE INSERT OR UPDATE` ve `INSERTING` koşulu), (b) INSERT ve UPDATE için ayrı tetikleyiciler
+- Seçilen: (b)
+- Gerekçe: (a) ile yazılan ilk sürümde MariaDB 12.3.4 sunucusu çöktü (0xc0000005, `Item_trigger_type_of_statement::val_bool`): `INSERTING` koşullu tetikleyicinin olduğu tabloya art arda farklı bağlantılardan ekleme yapıldığında. (b) ile aynı denemeler sorunsuz geçti. (b) ayrıca eski sürümlerde ve MySQL'de de çalışan biçimdir.
+- Bedeli: Tetikleyici sayısı artar. Ortak denetimler tekrarlanmasın diye `fn_bolge_uygun_mu`, `fn_bolge_ucreti` ve `fn_ara_toplam` fonksiyonlarına alındı.
+- Yazan: C1H4N
+
+## KG-34 · 2026-12-29 · Özet tablo ve yenileme yöntemi
+- Seçenekler: (a) her raporda siparişlerden hesaplamak, (b) özet tabloyu sipariş tetikleyicisiyle anlık güncellemek, (c) özet tabloyu yenileme yordamıyla güncellemek
+- Seçilen: (c). `ozet_gunluk_ciro` (gün, restoran, ilçe) ve `sp_ozet_gunluk_ciro_yenile(başlangıç, bitiş)`; yordam aralığı silip yeniden hesaplar.
+- Gerekçe: MariaDB'de somutlaştırılmış görünüm yok. (b) her durum değişikliğini yavaşlatır ve aynı günün aynı restoranına gelen siparişleri tek satırda kilitler. Silip yeniden hesaplamak tekrar çalıştırılabilir ve sonradan iptal edilen ya da teslim edilen siparişi de doğru yansıtır. Yalnız teslim edilmiş siparişler sayılır; gün, siparişin verildiği Türkiye günüdür.
+- FK eylemleri: `fk_ozet_gunluk_ciro_restoran` ve `fk_ozet_gunluk_ciro_ilce` için ON DELETE CASCADE, çünkü özet satırı türetilmiştir ve silmeyi engellememelidir (siparişi olan restoranı zaten `fk_siparis_restoran` korur). ON UPDATE RESTRICT, KG-21 ile aynı gerekçe.
+- Bedeli: İki yenileme arasında özet eskidir; ne zaman yenilendiği `yenilenme_zamani` sütunundadır. Kurulumda bir kez doldurulur, sonrasında yordam günlük çalıştırılmalıdır (dün ve bugün için). Zamanlanmış olay (`EVENT`) kurulmadı, çünkü MariaDB'de olay zamanlayıcısı varsayılan olarak kapalıdır ve açmak sunucu yetkisi ister.
+- Yazan: C1H4N
+
+## KG-35 · 2026-12-29 · Güncellenebilir görünüm
+- Seçenekler: (a) teslim edilmemiş siparişler görünümü, (b) tekil ürünler görünümü (`v_tekil_urun`)
+- Seçilen: (b), `WITH CASCADED CHECK OPTION`
+- Gerekçe: EER'deki TEKIL_URUN alt sınıfı tek tabloya eşlendiği için (KG-16) tabloda görünmüyor; görünüm onu geri verir. CHECK OPTION'ın işlevi açıktır: görünümden menü eklenemez, tekil ürün menüye çevrilemez (1369). (a)'da siparişi teslim etmek satırı görünümden çıkarırdı ve CHECK OPTION olağan bir işlemi engellerdi.
+- Bedeli: `tur` sütunu görünümde kalmalı ve eklemede `'tekil'` yazılmalıdır.
+- Yazan: C1H4N
