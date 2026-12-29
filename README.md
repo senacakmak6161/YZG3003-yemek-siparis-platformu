@@ -58,9 +58,9 @@ Kurulumdan sonra aynı veritabanında çalıştırılır (PowerShell'de: `-e "so
 mariadb -u root -p --table yemek_siparis < tests/kural_testleri.sql
 ```
 
-Her test, bir cümlenin döndürdüğü hata numarasını ve reddeden kısıtın adını izlenebilirlik tablosundakiyle karşılaştırır ve sonuç tablosu basılır. Testlerin verisi transaction içinde eklenip sonda geri alındığından veritabanında iz kalmaz. Kalan test varsa dosya SQLSTATE 45999 hatasıyla ve 1 koduyla biter.
+28 iş kuralının hepsi 106 testle sınanır: K2 bölümü bildirimsel kısıtları (17 kural, 60 test), K3 bölümü V5'teki tetikleyici, fonksiyon ve yordamları (11 kural, 46 test). Her test, bir cümlenin döndürdüğü hata numarasını (kısıtlarda reddeden kısıtın adını da, tetikleyicilerde kurala özgü 450NN numarasını) izlenebilirlik tablosundakiyle karşılaştırır ya da bir değerin (ör. toplam tutar) doğru hesaplandığını denetler; sonuç tablosu basılır. Testlerin verisi transaction içinde eklenip sonda geri alındığından veritabanında iz kalmaz. Kalan test varsa dosya SQLSTATE 45999 hatasıyla ve 1 koduyla biter.
 
-Çok adımlı işlem testi (Ç9) ayrı dosyadadır ve aynı şekilde çalıştırılır:
+Çok adımlı işlem testi (Ç9) ayrı dosyadadır ve aynı şekilde çalıştırılır. Sipariş ve üç kalemi, son adımda `sp_siparis_onayla` ile tek transaction'da ekler; ortadaki bir kalem ya da son adımdaki onay reddedince hiçbir satırın kalmadığını gösterir (TX-01 – TX-03):
 
 ```bash
 mariadb -u root -p --table yemek_siparis < tests/islem_testi.sql

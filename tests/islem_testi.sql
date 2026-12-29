@@ -8,6 +8,9 @@
 --     ve hatayı çağırana iletir. Ardından ne sipariş ne de kalemlerinden hiçbirinin kalmadığı denetlenir:
 --     ilk iki kalem geçerli olduğu hâlde onlar da geri alınmıştır.
 --   * Senaryo B: aynı iş geçerli kalemlerle çalışır ve COMMIT edilir; sipariş ve üç kalem kalıcıdır.
+--   * Senaryo C: bütün satırlar geçerli eklenir, ama son adım olan onay (sp_siparis_onayla, KG-31) asgari sepet
+--     tutarı aşılmadığı için reddeder (İK-03). Hata son adımda olsa da bütün sipariş geri alınır.
+-- İşin son adımı, COMMIT'ten önce V5'teki sp_siparis_onayla çağrısıdır (M4'teki akışla aynı); dosya V5 ister.
 --
 -- kural_testleri.sql'den farkı: orada bütün testler tek bir dış transaction içinde ROLLBACK ile
 -- geri alınır, burada ise gerçek COMMIT ve ROLLBACK sınanır. Bu yüzden dosya kendi verisini kalıcı
@@ -53,6 +56,7 @@ BEGIN
     VALUES (@isp, 2, @ir, @iu2, 1, 30.00);                    -- geçerli
     INSERT INTO siparis_kalemi (siparis_id, kalem_no, restoran_id, urun_id, miktar, birim_fiyat)
     VALUES (@isp, 3, @ir, @iu2, p_ucuncu_miktar, 30.00);      -- miktar 0 ise İK-08 reddeder
+    CALL sp_siparis_onayla(@isp);                             -- son adım: saat, asgari sepet, en az seçim (KG-31)
   COMMIT;
 END //
 
@@ -114,6 +118,9 @@ VALUES (@im, @imh, 'Ev', 'Test Sk. No:7', TRUE);                                
 
 CALL t_islem_dene('TX-01', 'Üçüncü kalem geçersiz: bütün sipariş geri alınır',      0, 4025, 0, 0);
 CALL t_islem_dene('TX-02', 'Bütün kalemler geçerli: sipariş ve kalemler kalıcıdır', 1,    0, 1, 3);
+UPDATE restoran SET asgari_sepet_tutari = 10000 WHERE restoran_id = @ir;
+CALL t_islem_dene('TX-03', 'Son adımda onay reddeder (asgari sepet): bütün sipariş geri alınır', 1, 45003, 0, 0);
+UPDATE restoran SET asgari_sepet_tutari = 0 WHERE restoran_id = @ir;
 
 -- ================================================================ Sonuç ve temizlik
 

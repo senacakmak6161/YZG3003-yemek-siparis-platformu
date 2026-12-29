@@ -148,3 +148,14 @@ Yönergenin 10. bölümü gereği tutulur. Her kullanım ayrı bir kayıt olarak
   - Özet tablonun toplamı kaynak siparişlerle karşılaştırıldı (1383 sipariş, 776.335,00 TL); başka saat diliminde yenilenince de aynı kaldı.
   - Fiş ayrıştırmasının BCNF, kayıpsızlık ve bağımlılık koruma iddiaları kapanış ve chase algoritmalarıyla, tablo FB'leri örnek veriyle denetlendi.
 - **Yazan:** C1H4N
+
+## YZ-13 · 2026-12-29
+- **Araç ve sürümü:** Claude (Anthropic), Claude Opus 5.5
+- **Ne için kullanıldı:** `tests/kural_testleri.sql` K3 bölümü (11 kural, 46 test) ve değer testleri için `t_hata` düzeneğine eklenen `t_dogru`; `tests/islem_testi.sql`'e onay adımı ve TX-03; izlenebilirlik tablosundaki test sütunları
+- **Örnek istem:** "K3 kural testlerine başlayalım."
+- **Çıktının doğrulanması:**
+  - V1–V5 boş veritabanına `kur.sql` ile kuruldu. Kural testleri 106/106 (28 kural), işlem testi 6/6 geçti; ardından veride iz kalmadığı denetlendi.
+  - V5'ten beş tetikleyici (bölge, seçenek grubu, toplam, değerlendirme, durum geçişi) bilerek silindi; ilgili testlerin hepsi KALDI oldu.
+  - İlk çalıştırmada iki test kendi hatamız yüzünden kaldı ve düzeltildi. Biri, yordamın geri almasında MariaDB'nin eklediği 1196 uyarısının asıl hatanın önüne geçmesiydi; düzenek uyarıyı atlayacak şekilde değiştirildi. Öbürü, sınırı aşmayan bir T-09h senaryosuydu; senaryo yeniden kuruldu.
+  - İzlenebilirlik tablosundaki kimliklerin test dosyasındaki 106 kimlikle birebir eşleştiği denetlendi.
+- **Yazan:** senacakmak6161
